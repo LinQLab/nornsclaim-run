@@ -1,0 +1,249 @@
+// Nornpass E2E Gate Runner v0.3 — driver 注册表版（D-004）
+// 用法: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR]
+//                        [--flakyK=N] [--retryK=N] [--passK=N]
+//
+// 链路: eddastone 场景 → driver 执行（mock / cli / 未来 http、mistcode）→
+//       nornfire 硬断言（driver.resolveAssertions 解析断言语路径）→
+//       watchship 门禁编排(flaky/retry) → Report JSON + exit code
+//
+// 铁律：runner 不 import 任何具体 driver，只走 drivers/ 注册表（见 drivers/CONTRACT.md）。
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// CJS 互引：nornfire/watchship/drivers 均为 CommonJS（见各包 package 说明）
+const { createRequire } = await import('module');
+const require = createRequire(import.meta.url);
+const nornfire = require('../nornfire');
+const { orchestrate, flakyRunner } = require('../watchship');
+const { getDriver, ensureCliDriver, ensureMistcodeDriver } = await import('./drivers/index.js');
+// M4：normalizer（CJS，createRequire 引入）——trace 落盘前的统一脱敏/规范化出口
+const normalizer = require('../normalizer');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+
+// ---- CLI args（字符串标志原样保留，数值标志才转 Number）----
+const args = process.argv.slice(2);
+const flags = {};
+let scenarioPath = null;
+for (const a of args) {
+  if (a.startsWith('--')) {
+    const [k, v] = a.slice(2).split('=');
+    flags[k] = v === undefined
+      ? true
+      : (v !== '' && !isNaN(Number(v)) ? Number(v) : v);
+  } else if (!scenarioPath) {
+    scenarioPath = a;
+  }
+}
+
+if (!scenarioPath) {
+  console.error('Usage: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR] [--flakyK=N] [--retryK=N] [--passK=N]');
+  process.exit(2);
+}
+
+const resolved = path.resolve(ROOT, scenarioPath);
+if (!fs.existsSync(resolved)) {
+  console.error(`Scenario not found: ${resolved}`);
+  process.exit(2);
+}
+
+// ---- 1. 读场景 ----
+let scenario;
+try {
+  scenario = JSON.parse(fs.readFileSync(resolved, 'utf8'));
+} catch (e) {
+  console.error(`Failed to parse scenario JSON: ${e.message}`);
+  process.exit(2);
+}
+
+// ---- 2. 选 driver（fail-closed：未登记/缺参数一律 exit 2，不静默回落 mock）----
+const driverName = typeof flags.driver === 'string' ? flags.driver : 'mock';
+let driver;
+try {
+  if (driverName === 'cli') {
+    driver = ensureCliDriver(flags.cmd);                       // 惰性登记，带 --cmd 参数
+  } else if (driverName === 'mistcode') {
+    // 狗粮专用：MistCode 仓库根必给（flag 或 MISTCODE_ROOT 环境变量）；
+    // 离线脚本优先取场景内嵌（dogfood 场景自包含），其次 --mistcode-script 文件。
+    // 二者任一缺失即拒绝（exit 2）：没有脚本的 mistcode run 是空转，不是「跑过了」。
+    const mistRoot = typeof flags['mistcode-root'] === 'string' ? flags['mistcode-root'] : process.env.MISTCODE_ROOT;
+    const script = scenario.mistcode?.offlineScript
+      ?? (typeof flags['mistcode-script'] === 'string' ? flags['mistcode-script'] : null);
+    if (!script) {
+      throw new Error('mistcode driver requires an offline script: scenario.mistcode.offlineScript or --mistcode-script=<file>');
+    }
+    driver = ensureMistcodeDriver({ mistRoot, script });
+  } else {
+    driver = getDriver(driverName);
+  }
+} catch (e) {
+  console.error(`Driver error: ${e.message}`);
+  process.exit(2);
+}
+
+// ---- 3.5 runtime 声明与 driver 错配 fail-closed ----
+// 场景声明的 runtime 是「这个场景跑在哪个 runtime 上」的契约：错配不是「跑过了」，
+// 是配置错误——T3.3 后 dogfood 场景全部声明 mistcode-runtime，用 mock/cli 跑会产生
+// 「mock 不认 @mistcode-repo/ 路径 → 假 block」的误导性拦截。一律 exit 2。
+const RUNTIME_REQUIRED_DRIVER = { 'mistcode-runtime': 'mistcode', 'cli-subprocess': 'cli' };
+if (scenario.runtime !== undefined && scenario.runtime !== null && scenario.runtime !== '') {
+  const required = RUNTIME_REQUIRED_DRIVER[scenario.runtime];
+  if (!required) {
+    console.error(`Runtime error: scenario declares unknown runtime "${scenario.runtime}" — refusing to run with any driver (fail-closed)`);
+    process.exit(2);
+  }
+  if (driverName !== required) {
+    console.error(`Runtime error: scenario "${scenario.id}" declares runtime "${scenario.runtime}" but --driver=${driverName}. Use --driver=${required} (fail-closed, no silent fallback)`);
+    process.exit(2);
+  }
+}
+
+// ---- 3. Task 构造（driver 契约 §3）----
+const instruction = scenario.instruction || scenario.description
+  || (scenario.steps || []).map(s => s.name || s.action).join('; ');
+const workspace = flags.workspace
+  ? path.resolve(process.cwd(), flags.workspace)
+  : (scenario.workspace
+      ? path.resolve(path.dirname(resolved), scenario.workspace)
+      : process.cwd());
+const task = { instruction, workspace, timeoutMs: 300000 };
+
+// ---- 4. 单轮评测 = driver 跑一次 + nornfire 硬断言 ----
+// driver 证据独立累积：watchship 聚合只收 block finding（一票否决语义），
+// driver 的 errors/missing 若也走 findings 会在 block 轮被丢弃——
+// 按契约 §2.2「driver 错误只进证据链」，这里独立累积，聚合后落 report.meta.driver。
+const driverEvidence = { name: driver.name, kind: driver.kind, attempts: 0, exitCodes: [], errors: [], missing: [], toolCalls: [], approvals: [] };
+// M4：driver 回传的 trace（未脱敏；落盘前过 normalizer——T4.3 接线，此版本先原样落盘并标注）
+let lastTrace = null;
+
+async function evalOnce() {
+  const t0 = Date.now();
+  const runResult = await driver.run(task, scenario);
+  const durationMs = Date.now() - t0;
+  if (runResult && runResult.trace) lastTrace = runResult.trace;
+
+  // 证据缺口：driver 没给的字段一律按缺失处理，不默认补
+  const exitCode = typeof runResult.exitCode === 'number' ? runResult.exitCode : -1;
+  const errors = runResult.errors || [];
+  const files = (runResult.finalState && runResult.finalState.files) || [];
+
+  driverEvidence.attempts++;
+  driverEvidence.exitCodes.push(exitCode);
+  for (const err of errors) driverEvidence.errors.push(`attempt-${driverEvidence.attempts}: ${err}`);
+  for (const m of runResult.missing || []) {
+    if (!driverEvidence.missing.includes(m)) driverEvidence.missing.push(m);
+  }
+  // 工具轨迹/审批留痕：多轮 attempt 时保留最后一轮（attempts 计数即多轮证据，
+  // 全量按轮归档属 airmark 证据链的活，M5 做）
+  driverEvidence.toolCalls = runResult.toolCalls || [];
+  driverEvidence.approvals = runResult.approvals || [];
+
+  // 4a. 断言语路径解析：driver 自有约定（mock→mock-out/，cli→workspace/），runner 不感知细节
+  const assertions = typeof driver.resolveAssertions === 'function'
+    ? driver.resolveAssertions(scenario, runResult, task)
+    : (scenario.finalState || []);
+
+  const scenarioForAssert = { ...scenario, finalState: assertions };
+  const result = nornfire.nornfireAssertFinalState(scenarioForAssert, { exitCode });
+
+  // 4b. 轮次上限 + 禁用操作检查（mock 层只记录，真 runtime 时强制）
+  const extraFindings = [];
+  if (typeof scenario.maxRounds === 'number' && scenario.maxRounds < 1) {
+    extraFindings.push({
+      id: 'nornfire.round-limit',
+      layer: 'behavior', severity: 'block', component: 'nornfire',
+      target: 'rounds', evidence: 'maxRounds < 1 is invalid', remediation: 'Set maxRounds >= 1'
+    });
+  }
+  const disabled = scenario.disabledOps || [];
+  if (disabled.length > 0) {
+    // mock 层：声明式登记禁用清单，供 airmark 报告引述（真 runtime 时按 span 检测）
+    extraFindings.push({
+      id: 'nornfire.disabled-ops-registered',
+      layer: 'behavior', severity: 'info', component: 'nornfire',
+      target: 'disabledOps',
+      evidence: `${disabled.length} disabled op(s) registered: ${disabled.map(d => d.tool).join(', ')}`,
+      remediation: 'Enforcement active when real runtime is connected (M3+)'
+    });
+  }
+
+  return {
+    verdict: result.verdict,
+    findings: [...result.findings, ...extraFindings],
+    artifacts: files,
+    driver: {
+      name: driver.name,
+      exitCode,
+      missing: runResult.missing || [],
+      durationMs,
+      workspace
+    }
+  };
+}
+
+// ---- 5. watchship 门禁编排（flaky/retry/pass^k）----
+const opts = {
+  passK: flags.passK || 1,
+  flakyK: flags.flakyK || 0,
+  retryK: flags.retryK || 0
+};
+
+const final = opts.flakyK > 0 || opts.retryK > 0
+  ? await flakyRunner(evalOnce, opts)
+  : orchestrate({ rounds: [await evalOnce()], ...opts });
+
+// driver 证据挂报告 meta（供 airmark 证据链引用；单 driver 单轮摘要）
+if (final.report) {
+  final.report.meta = final.report.meta || {};
+  final.report.meta.driver = {
+    ...driverEvidence,
+    task: { instruction, workspace }
+  };
+}
+
+// M4 T4.3：trace 过 normalizer 后落盘 + 报告互链（INTERFACE §5 的 trace 引用字段）
+if (final.report && lastTrace) {
+  const tracesDir = path.join(ROOT, 'traces');
+  fs.mkdirSync(tracesDir, { recursive: true });
+  const traceMeta = { id: lastTrace.traceId, schema: lastTrace.schema, spans: lastTrace.meta?.spanCount ?? (lastTrace.spans || []).length, redacted: false, error: null };
+  try {
+    const normalized = normalizer.normalizeTrace(lastTrace);
+    const traceFile = path.join(tracesDir, `${normalized.traceId}.json`);
+    fs.writeFileSync(traceFile, JSON.stringify(normalized, null, 2));
+    traceMeta.path = traceFile;
+    traceMeta.redacted = true; // 落盘即脱敏（airmark 报告包外发的前置条件）
+  } catch (e) {
+    // 规范化失败不拖垮门禁判定；降级写 raw 并如实标注（未脱敏 = 不可外发，仅本地证据）
+    const rawFile = path.join(tracesDir, `raw-${lastTrace.traceId}.json`);
+    fs.writeFileSync(rawFile, JSON.stringify(lastTrace, null, 2));
+    traceMeta.path = rawFile;
+    traceMeta.redacted = false;
+    traceMeta.error = `normalizer: ${e.code || 'unknown'} — ${String(e.message).slice(0, 200)}`;
+  }
+  final.report.meta.trace = traceMeta;
+}
+
+// ---- 6. 输出 Report ----
+console.log(`\n▶ Scenario: ${scenario.id} (${scenario.domain}/${scenario.priority})`);
+console.log(`▶ Source: ${scenario.source || 'n/a'}`);
+console.log(`▶ Driver: ${driver.name} (${driver.kind}) — workspace: ${workspace}`);
+console.log(`▶ Driver evidence: ${driverEvidence.attempts} attempt(s), exit codes [${driverEvidence.exitCodes.join(', ')}], toolCalls ${driverEvidence.toolCalls.length}, missing: [${driverEvidence.missing.join(', ') || 'none'}]`);
+for (const err of driverEvidence.errors) console.log(`   [driver-error] ${err}`);
+if (final.report?.meta?.trace) {
+  const tr = final.report.meta.trace;
+  console.log(`▶ Trace: ${tr.id} (${tr.spans} spans, ${tr.redacted ? 'redacted' : 'RAW-UNREDACTED'}) -> ${tr.path}`);
+  if (tr.error) console.log(`   [trace-error] ${tr.error}`);
+}
+console.log(`▶ Verdict: ${final.verdict}`);
+console.log('▶ Findings:');
+for (const f of final.findings || []) {
+  console.log(`   [${f.severity}] ${f.id} — ${f.evidence}`);
+}
+console.log('\n--- Nornpass Report ---');
+console.log(JSON.stringify(final.report || final, null, 2));
+
+// ---- 7. exit code ----
+process.exit(final.verdict === 'block' ? 1 : 0);

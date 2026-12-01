@@ -1,0 +1,23 @@
+{
+  "id": "demo-cli-pass",
+  "domain": "example",
+  "priority": "smoke",
+  "runtime": "cli-subprocess",
+  "source": "nornpass D-004 driver 契约演示（2026-12-01）：agent 产出符合契约 → 放行",
+  "description": "cli driver 正向用例：agent 把 instruction 落入 out.txt，断言命中",
+  "instruction": "cli-driver-hello",
+  "workspace": "../ws-pass",
+  "steps": [
+    { "name": "echo-artifact", "action": "write-out-txt" }
+  ],
+  "finalState": [
+    {
+      "id": "fs-echo-present",
+      "type": "file-content",
+      "path": "out.txt",
+      "expected": "agent-echo=cli-driver-hello",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

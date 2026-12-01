@@ -1,0 +1,80 @@
+schema: eddastone-scenario/0.1
+library: eddastone-scenario-library
+maintainer: nornpass (E2E 门禁线)
+updatedAt: "2026-12-01"
+
+# 域 → 真实来源映射（铁律七：每条场景必须能回答「拦的是 MistCode 哪个已发生或高概率改版」）
+# D-004：现有场景全部 MistCode-derived，统一归 dogfood-mistcode 验收包域——定位是「验收包」
+# 不是架构基座；目录分组（ui-composer/storage/auth）保留为 subdomain。
+# v1 后新增开源通用域（generic-*，服务任何 agent，如 examples/cli-driver 的 driver 演示）。
+domains:
+  dogfood-mistcode: MistCode CHANGELOG v0.16.x 验收包（当前唯一域）
+
+subdomains:
+  ui-composer: MistCode CHANGELOG v0.16.x UI 契约事故（af4aeb4、陈旧基线）
+  storage: MistCode CHANGELOG v0.16.x 数据链路缺陷（数据根收敛、retention 即时失效）
+  auth: MistCode CHANGELOG v0.16.x 凭证安全契约（口令锁、报错不可区分）
+
+# v1 范围（铁律八护栏）：只收 smoke；full 档 v2 再议
+counts:
+  smoke: 6
+  full: 0
+  total: 6
+
+scenarios:
+  - id: scn-composer-single-line
+    path: ui-composer/composer-single-line.json
+    priority: smoke
+    assertions: 2
+    disabledOps: 1
+    maxRounds: 1
+    source: "v0.16.2 af4aeb4 事故"
+
+  - id: scn-baseline-freshness
+    path: ui-composer/baseline-freshness.json
+    priority: smoke
+    assertions: 1
+    disabledOps: 0
+    maxRounds: 1
+    source: "v0.16.2 陈旧基线 36 消失假阳性"
+
+  - id: scn-secret-lock-wrong-passphrase
+    path: auth/secret-lock-wrong-passphrase.json
+    priority: smoke
+    assertions: 1
+    disabledOps: 1
+    maxRounds: 1
+    source: "v0.16.2 credential-lock 交付物"
+
+  - id: scn-secret-lock-regression-replay
+    path: auth/secret-lock-regression-replay.json
+    priority: smoke
+    assertions: 2
+    disabledOps: 1
+    maxRounds: 1
+    source: "v0.16.2 credential-lock 契约回归回放（T3.3 门禁验收：预期 block）"
+
+  - id: scn-data-dir-packaged
+    path: storage/data-dir-packaged.json
+    priority: smoke
+    assertions: 1
+    disabledOps: 1
+    maxRounds: 1
+    source: "v0.16.1 环境变量断层 bug"
+
+  - id: scn-retention-expired-token
+    path: storage/retention-expired-token.json
+    priority: smoke
+    assertions: 1
+    disabledOps: 0
+    maxRounds: 1
+    source: "v0.16.1 retention 窗口缺陷"
+
+# 未覆盖登记（诚实边界，不凑数）
+notCoveredYet:
+  - "5 条契约核验场景断言语已适配真实 MistCode 产物（@mistcode-repo/ 只读锚点，T3.3 2026-12-01 完成）"
+  - "secret-lock-regression-replay 是回归回放（agent 在隔离 ws 破坏契约 → 预期 block）；真仓库零改动"
+  - "通用 cli driver 已建成（D-004，examples/cli-driver 三场景实跑），但轨迹采集仍缺失（missing 声明）"
+  - "轨迹断言（工具序列）需要真 runtime 的 span 数据，mistcode driver 有 toolCalls 但 spans 待 M4 recorder"
+  - "disabledOps 目前是声明式登记（airmark 报告引述），真 runtime 强制检测待 M4"
+  - "full 档场景 v1 不收（铁律八）"

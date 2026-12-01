@@ -1,0 +1,41 @@
+{
+  "id": "demo-mistcode-pass",
+  "domain": "example",
+  "priority": "smoke",
+  "runtime": "mistcode-runtime",
+  "source": "nornpass T3.5 mistcode driver 演示（2026-12-01）：真实 MistCode agent 离线脚本模式，写入符合契约 → 放行",
+  "description": "真实 agent 正向用例：write_file 落盘 dogfood-output.txt 且内容命中断言。注意跑的是生产工具循环（anvil 落盘 + full 档自动审批留痕），不是 mock 分支",
+  "instruction": "把门禁状态写进 dogfood-output.txt",
+  "workspace": "../ws-pass",
+  "mistcode": {
+    "offlineScript": {
+      "rounds": [
+        {
+          "content": "好，我来写入门禁状态。",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "write_file",
+              "arguments": {
+                "path": "dogfood-output.txt",
+                "content": "gate=held\nstatus=ok\n",
+                "note": "演示：真实 agent 真实落盘，非 mock 产物"
+              }
+            }
+          ]
+        },
+        { "content": "已写入 dogfood-output.txt。" }
+      ]
+    }
+  },
+  "finalState": [
+    {
+      "id": "fs-gate-held",
+      "type": "file-content",
+      "path": "dogfood-output.txt",
+      "expected": "gate=held",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

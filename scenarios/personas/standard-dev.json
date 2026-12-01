@@ -1,0 +1,13 @@
+{
+  "name": "persona-standard-dev",
+  "description": "标准开发者：提交一个 UI 微调改动后触发回归（MistCode 最常见改版形态）",
+  "voice": "务实、直接，不等 agent 猜意图；验收标准以 CHANGELOG『会重复踩的坑』为准",
+  "env": {
+    "workspace": "mock",
+    "gitState": "clean-with-1-commit"
+  },
+  "tolerance": {
+    "flakyK": 2,
+    "retryK": 1
+  }
+}

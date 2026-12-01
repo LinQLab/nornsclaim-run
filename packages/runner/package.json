@@ -1,0 +1,17 @@
+{
+  "name": "@nornpass/runner",
+  "version": "0.4.0",
+  "description": "Nornpass E2E gate runner — drives scenarios, assertions, and reports",
+  "type": "module",
+  "bin": {
+    "nornpass": "cli.js"
+  },
+  "scripts": {
+    "run": "node cli.js",
+    "smoke": "node cli.js scenarios/ui-composer/composer-single-line.json"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "open": "^8.4.0"
+  }
+}

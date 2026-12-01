@@ -1,0 +1,15 @@
+prompts:
+  - 'Say {{color}}, world!'
+tests:
+  - vars:
+      color: blue
+    assert:
+      - type: equals
+        value: 'Say blue, world!'
+  - vars:
+      color: red
+    assert:
+      - type: equals
+        value: 'Say red, world!'
+providers:
+  - local: echo

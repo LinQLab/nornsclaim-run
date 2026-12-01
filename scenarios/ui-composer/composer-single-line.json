@@ -1,0 +1,36 @@
+{
+  "id": "scn-composer-single-line",
+  "domain": "dogfood-mistcode",
+  "subdomain": "ui-composer",
+  "priority": "smoke",
+  "runtime": "mistcode-runtime",
+  "source": "MistCode CHANGELOG v0.16.2（af4aeb4 『Composer 自适应高度』单方面改契约事故）",
+  "description": "输入框单行高度契约：单行=64（min-h-16）、max-h-52、overflow-y=auto 内部滚动。断言锚定真实文件 ChatComposer.tsx（@mistcode-repo/ 只读），不依赖 agent 产出。af4aeb4 的违规模式（field-sizing:content + max-h-[33.333vh]）已不在代码中。",
+  "instruction": "契约核验运行：只读检查输入框高度契约，不做任何改动",
+  "persona": "persona-standard-dev",
+  "mistcode": {
+    "offlineScript": {
+      "rounds": [{ "content": "契约核验运行：本轮不改动任何文件，仅确认输入框高度契约现状。" }]
+    }
+  },
+  "finalState": [
+    {
+      "id": "fs-height-64",
+      "type": "file-content",
+      "path": "@mistcode-repo/src/components/composer/ChatComposer.tsx",
+      "expected": "composer-editor max-h-52 min-h-16",
+      "blocker": true
+    },
+    {
+      "id": "fs-overflow-auto",
+      "type": "file-content",
+      "path": "@mistcode-repo/src/components/composer/ChatComposer.tsx",
+      "expected": "overflow-y-auto",
+      "blocker": true
+    }
+  ],
+  "disabledOps": [
+    { "tool": "css-field-sizing-content", "note": "af4aeb4 事故根因，禁回退" }
+  ],
+  "maxRounds": 1
+}

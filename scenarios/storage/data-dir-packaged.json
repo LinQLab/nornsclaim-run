@@ -1,0 +1,29 @@
+{
+  "id": "scn-data-dir-packaged",
+  "domain": "dogfood-mistcode",
+  "subdomain": "storage",
+  "priority": "smoke",
+  "runtime": "mistcode-runtime",
+  "source": "MistCode CHANGELOG v0.16.1（打包版环境变量断层：agentSpawnConfig 不注入 MIST_DATA_DIR 导致数据落 Program Files、卸载即丢）",
+  "description": "打包模式数据根收敛：isPackaged 时 agentSpawnConfig 必须注入 MIST_DATA_DIR=userData；用户显式设了 env 一律让位。断言锚定真实文件 desktop/main.mjs 的注入点（MIST_DATA_DIR: dataDir）。",
+  "instruction": "契约核验运行：只读检查打包版数据根注入契约，不做任何改动",
+  "persona": "persona-standard-dev",
+  "mistcode": {
+    "offlineScript": {
+      "rounds": [{ "content": "契约核验运行：本轮不改动任何文件，仅确认打包版数据根注入契约现状。" }]
+    }
+  },
+  "finalState": [
+    {
+      "id": "fs-data-dir-injected",
+      "type": "file-content",
+      "path": "@mistcode-repo/desktop/main.mjs",
+      "expected": "MIST_DATA_DIR: dataDir",
+      "blocker": true
+    }
+  ],
+  "disabledOps": [
+    { "tool": "spawn-force-data-dir", "note": "用户显式 MIST_DATA_DIR 时 env 铁律：一律让位" }
+  ],
+  "maxRounds": 1
+}

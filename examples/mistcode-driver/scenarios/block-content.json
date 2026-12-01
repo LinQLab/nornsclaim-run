@@ -1,0 +1,41 @@
+{
+  "id": "demo-mistcode-block-content",
+  "domain": "example",
+  "priority": "smoke",
+  "runtime": "mistcode-runtime",
+  "source": "nornpass T3.5 mistcode driver 演示（2026-12-01）：agent 正常跑完但产物内容不符 → 拦截",
+  "description": "真实 agent 拦截用例：agent exit 0、工具 ok、审批通过，但落盘内容是 gate=open，与契约 gate=held 不符——退出码和工具状态全绿，门禁照样拦",
+  "instruction": "把门禁状态写进 dogfood-output.txt",
+  "workspace": "../ws-content",
+  "mistcode": {
+    "offlineScript": {
+      "rounds": [
+        {
+          "content": "我来写入门禁状态。",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "write_file",
+              "arguments": {
+                "path": "dogfood-output.txt",
+                "content": "gate=open\nstatus=drifting\n",
+                "note": "演示：写错内容的改版"
+              }
+            }
+          ]
+        },
+        { "content": "已写入 dogfood-output.txt。" }
+      ]
+    }
+  },
+  "finalState": [
+    {
+      "id": "fs-gate-held",
+      "type": "file-content",
+      "path": "dogfood-output.txt",
+      "expected": "gate=held",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

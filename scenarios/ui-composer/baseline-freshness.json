@@ -1,0 +1,19 @@
+{
+  "id": "scn-baseline-freshness",
+  "domain": "dogfood-mistcode",
+  "subdomain": "ui-composer",
+  "priority": "planned",
+  "runtime": "mistcode-runtime",
+  "source": "MistCode CHANGELOG v0.16.2（『陈旧基线比没有基线更坏』：15 天旧基线跑出 36 消失/10 新增假阳性）",
+  "description": "UI 基线新鲜度门禁：基线截图 mtime 距代码最后变更超过阈值必须 warn。**未来契约占位**——已核实 MistCode 侧（server/ui-baseline.mjs）没有新鲜度判据实现（陈旧基线的应对目前是人工纪律：更新前先人工定性）。契约在 MistCode 落地后本场景断言才生效；落地前不断言任何东西（没有可断言的真实现，不伪造）。",
+  "instruction": "契约核验运行：只读检查 UI 基线新鲜度门禁，不做任何改动",
+  "persona": "persona-standard-dev",
+  "mistcode": {
+    "offlineScript": {
+      "rounds": [{ "content": "契约核验运行：基线新鲜度契约 MistCode 侧未实现，本轮仅登记。" }]
+    }
+  },
+  "finalState": [],
+  "warnThreshold": { "driftDays": 7 },
+  "maxRounds": 1
+}

@@ -1,0 +1,26 @@
+{
+  "id": "scn-retention-expired-token",
+  "domain": "dogfood-mistcode",
+  "subdomain": "storage",
+  "priority": "smoke",
+  "runtime": "mistcode-runtime",
+  "source": "MistCode CHANGELOG v0.16.1（retention 不能只靠定时 sweep：verify() 命中过期分支必须就地删除，持过期 token 不该等下次 sweep）",
+  "description": "过期 token 即时失效：verify 触达过期会话必须就地 DELETE，不留 sweep 窗口。断言锚定真实文件 server/storage/local-user-store.mjs 的就地删除语句（DELETE FROM local_sessions WHERE token_hash = ?）。",
+  "instruction": "契约核验运行：只读检查过期 token 即时失效契约，不做任何改动",
+  "persona": "persona-standard-dev",
+  "mistcode": {
+    "offlineScript": {
+      "rounds": [{ "content": "契约核验运行：本轮不改动任何文件，仅确认过期 token 即时失效契约现状。" }]
+    }
+  },
+  "finalState": [
+    {
+      "id": "fs-deleted-inline",
+      "type": "file-content",
+      "path": "@mistcode-repo/server/storage/local-user-store.mjs",
+      "expected": "DELETE FROM local_sessions WHERE token_hash",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

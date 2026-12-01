@@ -1,0 +1,12 @@
+{
+  "name": "mock-runtime",
+  "description": "mock runtime fixture：以文件内容/exit code 作为终态证据的替身 agent，用于 M3 mock 层验证",
+  "provides": {
+    "files": ["out/result.txt"],
+    "exitCode": 0
+  },
+  "constraints": [
+    "mock runtime 不执行真实 MistCode 代码，只模拟『一次改版后的产物状态』",
+    "真 runtime 接入后 fixture 替换为 dewpoint.mjs spawn（见 tasks/plan.md M3 后半）"
+  ]
+}

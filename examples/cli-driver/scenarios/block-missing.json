@@ -1,0 +1,23 @@
+{
+  "id": "demo-cli-block-missing",
+  "domain": "example",
+  "priority": "smoke",
+  "runtime": "cli-subprocess",
+  "source": "nornpass D-004 driver 契约演示（2026-12-01）：应有 artifact 缺失 → 拦截",
+  "description": "cli driver 缺失用例：agent 正常退出（exit 0）但没有产出 out.txt，缺失即拦截",
+  "instruction": "noop",
+  "workspace": "../ws-missing",
+  "steps": [
+    { "name": "no-artifact", "action": "noop" }
+  ],
+  "finalState": [
+    {
+      "id": "fs-artifact-required",
+      "type": "file-content",
+      "path": "out.txt",
+      "expected": "agent-echo=",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

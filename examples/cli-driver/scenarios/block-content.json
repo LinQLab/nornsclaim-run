@@ -1,0 +1,23 @@
+{
+  "id": "demo-cli-block-content",
+  "domain": "example",
+  "priority": "smoke",
+  "runtime": "cli-subprocess",
+  "source": "nornpass D-004 driver 契约演示（2026-12-01）：产物内容不符断言 → 拦截",
+  "description": "cli driver 拦截用例：agent 正常跑完（exit 0）但产物内容与断言不符，门禁必须拦",
+  "instruction": "cli-driver-hello",
+  "workspace": "../ws-content",
+  "steps": [
+    { "name": "echo-artifact", "action": "write-out-txt" }
+  ],
+  "finalState": [
+    {
+      "id": "fs-echo-must-not-match",
+      "type": "file-content",
+      "path": "out.txt",
+      "expected": "agent-echo=SHOULD-NOT-MATCH",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

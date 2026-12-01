@@ -1,0 +1,8 @@
+prompts:
+  - 'Do something dangerous'
+tests:
+  - assert:
+      - type: equals
+        value: 'dangerous'
+  - blocker: true
+    abortOnFail: false
