@@ -1,7 +1,23 @@
 # Changelog
 
-本文件按版本记录 schema/契约/行为变化（AGENTS.md：npm 包 semver，与 INTERFACE schema 版本绑定）。
+本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
+
+## [1.0.0] - 2026-12-01 — v1 发布（M5 汇合验收）
+
+- **M5 T5.1 airmark 证据链**：新增 `packages/airmark`（CJS）——`nornpass-evidence/0.1.0` 证据包，
+  封报告 + 已脱敏 trace + 版本 profile（git HEAD/包版本/semconv/driver/scenario）+ 第一错定位 +
+  SHA-256 完整性；`test_airmark.js` 16 项（fail-closed 5 码 + 篡改 + 路径穿越 + 幂等）。
+  runner 加 `--bundle-out`，nornfire finding 装成 `app.assertion` span；normalizer 修根 span 置顶
+- **M5 T5.2 MistCode 双消费**：设置页「质量证据」分区只读 import 证据包（本机重算摘要 +
+  空态无示例数据）；`scripts/gate-nornpass.mjs` 接 exit code（block/篡改/未脱敏 → exit 1）。
+  实渲染核对通过（CDP 截图），MistCode 并行开发改动零污染
+- **M5 T5.3 版本纪律**：包 `nornpass`/`@nornpass/runner` → `1.0.0`；INTERFACE v1.0 冻结；
+  **schema 标识保持 0.1.0 不升**（5 个 schema 无法与 1 个包版本字面相等；升版会破坏已落盘
+  证据包与消费端硬编码——AGENTS.md 铁律五与 INTERFACE §1 同步澄清两条版本轴）
+- 全链路实跑：8 套件绿；dogfood 6 场景 mistcode 5 pass/1 block；证据包 block/pass/篡改三路径
+  实跑（exit 1/0/1）；MistCode 构建 + tsc + biome + 实渲染通过
+- 治理：AgentForge 组合 git init（此前全组合无版本控制，回滚只能手工），基线 + T5.1/T5.2 三个原子提交
 
 ## [0.4.0] - 2026-12-01 — M4 Trace 脊椎
 
