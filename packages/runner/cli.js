@@ -1,4 +1,4 @@
-// Nornpass E2E Gate Runner v0.3 — driver 注册表版（D-004）
+// Nornpass E2E Gate Runner v0.4 — driver 注册表 + Trace 脊椎 + 证据包（D-004/D-005/M5）
 // 用法: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR]
 //                        [--flakyK=N] [--retryK=N] [--passK=N]
 //
@@ -21,6 +21,8 @@ const { orchestrate, flakyRunner } = require('../watchship');
 const { getDriver, ensureCliDriver, ensureMistcodeDriver } = await import('./drivers/index.js');
 // M4：normalizer（CJS，createRequire 引入）——trace 落盘前的统一脱敏/规范化出口
 const normalizer = require('../normalizer');
+// M5：airmark（CJS）——证据包出口；断言 span 装配 + 可分享包（INTERFACE §7）
+const airmark = require('../airmark');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -204,6 +206,13 @@ if (final.report) {
   };
 }
 
+// M5 T5.1：nornfire 的判定结果装配成 app.assertion span（D-005 待办落地）。
+// 判定属于 runner，不属于 driver——在 trace 落盘前追加，不改 verdict。
+if (lastTrace && final.findings) {
+  const withAssertions = airmark.attachAssertionSpans(lastTrace, final.findings);
+  if (withAssertions !== lastTrace) lastTrace = withAssertions;
+}
+
 // M4 T4.3：trace 过 normalizer 后落盘 + 报告互链（INTERFACE §5 的 trace 引用字段）
 if (final.report && lastTrace) {
   const tracesDir = path.join(ROOT, 'traces');
@@ -242,6 +251,23 @@ console.log('▶ Findings:');
 for (const f of final.findings || []) {
   console.log(`   [${f.severity}] ${f.id} — ${f.evidence}`);
 }
+// M5 T5.1：证据包出口（--bundle-out=<file>）。buildBundle fail-closed——
+// 未脱敏/无 trace 引用一律拒绝，不静默出包；出包错误如实打印但不改门禁 verdict。
+let bundleInfo = null;
+if (final.report && flags['bundle-out']) {
+  try {
+    const bundle = airmark.buildBundle({ report: final.report, baseDir: ROOT, repoRoot: ROOT });
+    const bundleFile = path.resolve(flags['bundle-out']);
+    airmark.writeBundle(bundle, bundleFile);
+    const v = airmark.verifyBundle(bundle);
+    bundleInfo = { path: bundleFile, schema: bundle.schema, verified: v.ok, firstError: bundle.firstError?.findingId || null };
+    console.log(`▶ Evidence bundle: ${bundleFile} (${v.ok ? 'verified' : 'VERIFY-FAILED'}, firstError=${bundleInfo.firstError || 'none'})`);
+  } catch (e) {
+    console.log(`▶ Evidence bundle refused: ${e.code || 'BUILD_FAILED'} — ${String(e.message).slice(0, 200)}`);
+    bundleInfo = { path: null, error: e.code || 'BUILD_FAILED' };
+  }
+}
+
 console.log('\n--- Nornpass Report ---');
 console.log(JSON.stringify(final.report || final, null, 2));
 

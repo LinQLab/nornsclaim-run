@@ -134,9 +134,13 @@ function normalizeTrace(trace, { redact = true } = {}) {
     throw new NormalizerError('SEMCONV_UNPINNED', 'run span missing app.semconv.commit — refuse to normalize (铁律五)');
   }
 
+  // 根在前（INTERFACE §5.1）：recorder 按结束时间倒序导出，子 span 会排在根之前；
+  // normalizer 是统一落盘出口，在这里把根置顶，下游 airmark/质量层可假设 spans[0] = 根。
+  const orderedSpans = [runSpan, ...spans.filter((s) => s !== runSpan)];
+
   return {
     ...trace,
-    spans,
+    spans: orderedSpans,
     meta: {
       ...trace.meta,
       normalized: true,

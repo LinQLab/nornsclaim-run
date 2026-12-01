@@ -98,8 +98,22 @@ const SEMCONV = {
   NOTE: 'GenAI semconv 上游 Development；本仓以 1.45.0 为命名基线，属性改名按破坏性变更处理'
 };
 
-// ---- trace JSON schema 标识（与 INTERFACE.md §5 对齐）----
+// ---- schema 标识（与 INTERFACE.md §1 对齐；M5 补证据包）----
 const TRACE_SCHEMA = { ID: 'nornpass-trace', VERSION: '0.1.0' };
+const REPORT_SCHEMA = { ID: 'nornpass-report', VERSION: '0.1.0' };
+const EVIDENCE_SCHEMA = { ID: 'nornpass-evidence', VERSION: '0.1.0' };
+const SCHEMA_VERSIONS = Object.freeze({
+  report: REPORT_SCHEMA.VERSION,
+  trace: TRACE_SCHEMA.VERSION,
+  scenario: '0.1',
+  driver: '0.1',
+  evidence: EVIDENCE_SCHEMA.VERSION
+});
+// airmark 错误码（INTERFACE §7.1；fail-closed 不让未脱敏证据外发）
+const AIRMARK_ERRORS = Object.freeze([
+  'REPORT_SCHEMA_UNSUPPORTED', 'TRACE_REF_MISSING', 'TRACE_NOT_REDACTED',
+  'TRACE_FILE_INVALID', 'TRACE_PAYLOAD_UNREDACTED'
+]);
 
 function loadGlossary() {
   // 深冻结：术语表是契约，运行时不许被顺手改
@@ -123,7 +137,11 @@ function loadGlossary() {
       VALUE_PATTERNS: Object.freeze(REDACTION.VALUE_PATTERNS.map((r) => Object.freeze({ ...r })))
     }),
     SEMCONV: Object.freeze({ ...SEMCONV }),
-    TRACE_SCHEMA: Object.freeze({ ...TRACE_SCHEMA })
+    TRACE_SCHEMA: Object.freeze({ ...TRACE_SCHEMA }),
+    REPORT_SCHEMA: Object.freeze({ ...REPORT_SCHEMA }),
+    EVIDENCE_SCHEMA: Object.freeze({ ...EVIDENCE_SCHEMA }),
+    SCHEMA_VERSIONS: Object.freeze({ ...SCHEMA_VERSIONS }),
+    AIRMARK_ERRORS: Object.freeze([...AIRMARK_ERRORS])
   });
 }
 
@@ -136,5 +154,9 @@ module.exports = {
   REDACTION,
   SEMCONV,
   TRACE_SCHEMA,
+  REPORT_SCHEMA,
+  EVIDENCE_SCHEMA,
+  SCHEMA_VERSIONS,
+  AIRMARK_ERRORS,
   loadGlossary
 };

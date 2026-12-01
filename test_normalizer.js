@@ -118,6 +118,14 @@ const check = (name, fn) => {
     assert.ok(out.meta.unknownAttributes.includes('app.tool.argsJson'), '未登记属性应进 unknownAttributes 名单而非静默丢');
   });
 
+  check('根 span 置顶（INTERFACE §5.1：spans[0] = gen_ai.run）', () => {
+    const child = { ...raw.spans[0], name: G.SPAN_NAMES.TOOL_CALL, spanId: 'child-1', parentSpanId: raw.spans[0].spanId };
+    const mixed = { ...raw, spans: [child, ...raw.spans] }; // 子 span 在前
+    const out = normalizer.normalizeTrace(mixed);
+    assert.strictEqual(out.spans[0].name, G.SPAN_NAMES.RUN);
+    assert.strictEqual(out.spans.length, raw.spans.length + 1);
+  });
+
   console.log(`\n${passed} passed, ${process.exitCode ? 'FAILED' : '0 failed'}`);
   if (!process.exitCode) console.log('normalizer 测试全部通过');
   process.exit(process.exitCode || 0);
