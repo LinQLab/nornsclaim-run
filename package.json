@@ -1,6 +1,6 @@
 {
   "name": "nornpass",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "E2E gate + trace spine for AI coding agents (agent-agnostic). Root manifest for workspace-level shared dependencies.",
   "type": "commonjs",
   "license": "MIT",

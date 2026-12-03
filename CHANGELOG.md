@@ -3,6 +3,30 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [1.0.1] - 2026-12-03 — 排序确定性修复 + 开源就绪（独立仓库化）
+
+- **fix(recorder)**：`endRun` 的 span 排序比较器 tie-break 恒返回 `-1`（不一致比较器）——
+  `gen_ai.run` 与 `app.tool_call` 落在同一毫秒时排序结果未定义，fresh install 首跑实测
+  抓到 flaky（`test_recorder.js`「根在末位」FAIL，原树连跑三次稳定绿暴露时间依赖）。
+  改为一致比较器（tie 保序，exporter 按结束顺序 push，倒序后根 span 恒在末位）；
+  注释同步纠正（原注释「根在前」有误——INTERFACE §5.1「根在前」由 normalizer
+  统一出口置顶保证，不是 recorder 职责）
+- **chore（开源就绪）**：从 AgentForge 组合 `git subtree split` 拆出独立仓库，保留
+  M0–M5 全部提交历史；`docs/` 收编 INTERFACE/DECISIONS/AGENTS/命名定稿（此前在组合级目录，
+  拆分即缺失）；新增 `LICENSE`(MIT)、`README.md`(EN)、`README.zh-CN.md`、`CONTRIBUTING.md`、
+  `CODE_OF_CONDUCT.md`、`.gitignore`；移除 `private:true`，补发布元数据
+  （repository/homepage/bugs/keywords/license/engines）
+- **chore（依赖修正）**：`js-yaml` 补入根 manifest——此前只在 runner 声明，fresh clone
+  的 `npm install` 漏装会导致 runner 起不来（runner 目录 node_modules 不入库）；
+  runner 清理无人引用的 `open` 依赖、删除与元数据不同步的遗留 `package-lock.json`
+- **chore（测试）**：`npm test` 链补入 `test_airmark.js`（16 项）——此前 airmark 测试
+  不在 test 链内；untrack 两个 examples 运行时产物 `ws-*/out.txt`
+- 验证：fresh `npm install`（10 包）+ 全量测试连续三跑 rc=0；README 承诺命令实跑
+  mock pass/block rc=0/1、otel-hello rc=0
+- schema 标识不动（report/trace/evidence `0.1.0`、scenario/driver `0.1`，v1.0 冻结不变）
+- 范围说明：其余 6 个内部包暂不建独立 `package.json`——当前包间以相对路径互引、根 manifest
+  统一装依赖，源码使用不受影响；正式发布到 npm 前再逐个补齐清单与 `dependencies`
+
 ## [1.0.0] - 2026-12-01 — v1 发布（M5 汇合验收）
 
 - **M5 T5.1 airmark 证据链**：新增 `packages/airmark`（CJS）——`nornpass-evidence/0.1.0` 证据包，
