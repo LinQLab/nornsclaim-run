@@ -5,6 +5,7 @@
   "type": "commonjs",
   "license": "MIT",
   "author": "LinQ",
+  "logo": "assets/logo/nornsclaim-lockup-light.svg",
   "keywords": [
     "e2e",
     "gate",
