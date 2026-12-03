@@ -70,7 +70,7 @@ export function createMistcodeDriver({ mistRoot, script, token = '' }) {
       if (!fs.existsSync(script)) throw new Error(`mistcode driver: script file not found: ${script}`);
       return { scriptPath: path.resolve(script), tmpDir: null };
     }
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nornpass-mistcode-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nornsgate-engine-mistcode-'));
     const scriptPath = path.join(tmpDir, 'offline-script.json');
     fs.writeFileSync(scriptPath, JSON.stringify(script));
     return { scriptPath, tmpDir };
@@ -92,7 +92,7 @@ export function createMistcodeDriver({ mistRoot, script, token = '' }) {
       let tmpDir = null;
 
       // ---- 0. 埋点：recorder 实例 + 运行根 span（M4 T4.2；失败不阻断主流程）----
-      const recorder = createRecorder({ serviceName: 'nornpass', tracerName: 'mistcode-driver' });
+      const recorder = createRecorder({ serviceName: 'nornsgate-engine', tracerName: 'mistcode-driver' });
       const runHandle = recorder.startRun({
         scenarioId: scenario && scenario.id,
         domain: scenario && scenario.domain,
@@ -119,7 +119,7 @@ export function createMistcodeDriver({ mistRoot, script, token = '' }) {
         // ---- 1. 离线脚本 + 隔离 DATA_DIR + workspace ----
         const { scriptPath, tmpDir: td } = materializeScript();
         tmpDir = td;
-        const dataDir = path.join(tmpDir || fs.mkdtempSync(path.join(os.tmpdir(), 'nornpass-mistcode-')), 'data');
+        const dataDir = path.join(tmpDir || fs.mkdtempSync(path.join(os.tmpdir(), 'nornsgate-engine-mistcode-')), 'data');
         fs.mkdirSync(dataDir, { recursive: true });
 
         // ---- 2. spawn dewpoint.mjs（离线受控 driver，零外部依赖）----
@@ -173,7 +173,7 @@ export function createMistcodeDriver({ mistRoot, script, token = '' }) {
             approval: 'full', // 无头运行：危险调用自动批准（approval_resolved 留痕，不默默放行）
             // threadId 会进 x-mist-thread-id 响应头：必须是 header 安全字符。
             // base64url 保 ASCII、保可读性（中文指令也不会炸）。
-            threadId: `nornpass-${Buffer.from(String(task.instruction ?? 'run')).toString('base64url').slice(0, 32)}`
+            threadId: `nornsgate-engine-${Buffer.from(String(task.instruction ?? 'run')).toString('base64url').slice(0, 32)}`
           }),
           signal: AbortSignal.timeout(task.timeoutMs || 300000)
         });

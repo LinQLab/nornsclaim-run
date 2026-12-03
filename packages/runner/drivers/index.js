@@ -9,7 +9,7 @@ import { createCliDriver } from './cli/index.js';
 
 const registry = new Map();
 
-const ROOT = path.resolve(import.meta.dirname, '..', '..', '..'); // drivers/ → runner/ → packages/ → nornpass 根
+const ROOT = path.resolve(import.meta.dirname, '..', '..', '..'); // drivers/ → runner/ → packages/ → nornsgate-engine 根
 
 /**
  * 登记一个 driver

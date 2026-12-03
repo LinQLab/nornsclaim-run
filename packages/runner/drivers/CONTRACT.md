@@ -13,7 +13,7 @@
 
 driver = **把一个 agent 跑完一次场景任务，并按统一格式交付证据**的适配器。
 
-nornpass 不关心 agent 是 Claude Code、LangGraph、自研 runtime，还是一个 shell 脚本——
+nornsgate-engine 不关心 agent 是 Claude Code、LangGraph、自研 runtime，还是一个 shell 脚本——
 只要它实现本契约第 3 节的接口，就能被 nornfire/watchship 门禁判定。
 
 ## 2. 设计原则
@@ -39,7 +39,7 @@ interface Driver {
   // mock 认 /mock-out/，cli 相对 workspace —— runner 不感知这些约定。
   resolveAssertions?(scenario: Scenario, runResult: RunResult, task: Task): FinalStateAssertion[];
 
-  // 健康自检（可选）：CI 里 `nornpass doctor` 会调
+  // 健康自检（可选）：CI 里 `nornsgate doctor` 会调
   health?(): Promise<{ ok: boolean; detail?: string }>;
 }
 
@@ -94,10 +94,10 @@ interface FinalState {
 
 ```bash
 # 默认 mock（mock 层链路验证）
-nornpass run scenarios/foo.json
+nornsgate run scenarios/foo.json
 # 换 driver
-nornpass run scenarios/foo.json --driver=cli --cmd="node my-agent.js"
-nornpass run scenarios/foo.json --driver=mistcode --mistcode-root=...   # 狗粮专用
+nornsgate run scenarios/foo.json --driver=cli --cmd="node my-agent.js"
+nornsgate run scenarios/foo.json --driver=mistcode --mistcode-root=...   # 狗粮专用
 ```
 
 driver 选择 fail-closed：未登记的 driver 名、`--driver=cli` 缺 `--cmd`、
