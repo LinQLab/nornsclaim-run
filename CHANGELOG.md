@@ -3,6 +3,14 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [1.0.2] - 2026-12-03 — 项目重命名：nornpass → nornsgate-engine
+
+- **chore（重命名）**：项目总名 `nornpass` → `nornsgate-engine`（`norns` + `gate` + `-engine`），包名 `nornpass` → `nornsgate-engine`，`@nornpass/runner` → `@nornsgate/runner`，bin `nornpass` → `nornsgate`，scope `@nornpass/*` → `@nornsgate/*`
+- **原因**：`nornpass` 与 `NordPass` 读音过近，检索/商标易混淆；`pass` 后缀过于通用缺乏辨识度；`gate` 更精准表达「E2E 门禁」核心语义，与 `watchship`/`airmark` 同一北欧航海命名语境
+- **schema 标识**：保留 `nornpass-report/trace/evidence`（v1.0 冻结，不在本版改动）；计划在 v1.1.0 与包名同步改为 `nornsgate-engine-report/trace/evidence`（破坏性变更，需双边回归，见 docs/DECISIONS.md D-007）
+- **资产**：新增 `assets/logo/`（lockup-dark/light、favicon-32，SVG 矢量），品牌色板 TEAL #0E4A5C / STEEL #1F4E6B / GREEN #2FBF71 / RED #E5484D
+- **验证**：fresh `npm install` + 全量测试连续三跑 rc=0；README 承诺命令实跑 mock pass/block rc=0/1、otel-hello rc=0
+
 ## [1.0.1] - 2026-12-03 — 排序确定性修复 + 开源就绪（独立仓库化）
 
 - **fix(recorder)**：`endRun` 的 span 排序比较器 tie-break 恒返回 `-1`（不一致比较器）——

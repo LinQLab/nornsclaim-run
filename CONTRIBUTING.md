@@ -1,6 +1,6 @@
-# Contributing to nornpass
+# Contributing to nornsgate-engine
 
-Thanks for your interest. nornpass follows a strict development discipline —
+Thanks for your interest. nornsgate-engine follows a strict development discipline —
 read [docs/AGENTS.md](docs/AGENTS.md) (the eight rules) before your first
 change. The short version:
 
@@ -15,7 +15,7 @@ change. The short version:
 3. **"Runs green" means green.** Every change ships with real execution output,
    not "should work".
 4. **Scope discipline.** v1 trace stays minimal schema + minimal SDK. If your
-   idea would turn nornpass into another observability suite, it is out of
+   idea would turn nornsgate-engine into another observability suite, it is out of
    scope. Ask first.
 5. **Schema changes are breaking by default.** Bump the schema version in
    `INTERFACE.md` + `CHANGELOG.md` + run dual-sided regression, *then* code.
@@ -23,8 +23,8 @@ change. The short version:
 ## Development flow
 
 ```bash
-git clone https://github.com/LinQLab/nornpass.git
-cd nornpass
+git clone https://github.com/LinQLab/nornsgate-engine.git
+cd nornsgate-engine
 npm install
 npm test
 ```
@@ -58,6 +58,6 @@ registry table in `CONTRACT.md` §4 with a runnable example under `examples/`.
 
 ## Reporting issues
 
-Include: nornpass version, Node version, OS, the scenario file, and the full
+Include: nornsgate-engine version, Node version, OS, the scenario file, and the full
 console output. Redaction of secrets is handled at the pipeline level, but
 please double-check your scenario files before pasting them.
