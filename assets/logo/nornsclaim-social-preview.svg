@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+  <!-- 背景：纸白 -->
+  <rect width="640" height="320" fill="#F7F9FA"/>
+
+  <!-- 左侧闸门符号（320×320 画布内，基于原设计等比缩放） -->
+  <!-- 上边框 -->
+  <rect x="40" y="40" width="240" height="28" fill="#0E4A5C"/>
+  <!-- 左边框 -->
+  <rect x="40" y="68" width="28" height="212" fill="#0E4A5C"/>
+  <!-- 右边框（右下留门洞） -->
+  <rect x="252" y="40" width="28" height="185" fill="#0E4A5C"/>
+  <!-- 下边框（右下留门洞） -->
+  <rect x="40" y="252" width="185" height="28" fill="#0E4A5C"/>
+  <!-- 门中方块（pass 态·绿）贴在门洞内沿 -->
+  <rect x="180" y="180" width="45" height="45" fill="#2FBF71"/>
+
+  <!-- 右侧文字 -->
+  <text x="360" y="140" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="bold" fill="#0B1114" text-anchor="start">nornsclaim-run</text>
+  <text x="360" y="190" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#1F4E6B" text-anchor="start">E2E gate + trace spine for AI coding agents</text>
+  <text x="360" y="225" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#8FC7D6" text-anchor="start">agent-agnostic · quality gate · evidence bundle</text>
+</svg>
