@@ -1,24 +1,24 @@
 {
-  "name": "@nornpass/runner",
-  "version": "1.0.1",
-  "description": "Nornpass E2E gate runner — drives scenarios, assertions, and reports",
+  "name": "@nornsgate/runner",
+  "version": "1.0.2",
+  "description": "Nornsgate-engine E2E gate runner — drives scenarios, assertions, and reports",
   "type": "module",
   "license": "MIT",
   "author": "LinQ",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LinQLab/nornpass.git",
+    "url": "git+https://github.com/LinQLab/nornsgate-engine.git",
     "directory": "packages/runner"
   },
-  "homepage": "https://github.com/LinQLab/nornpass/tree/main/packages/runner#readme",
+  "homepage": "https://github.com/LinQLab/nornsgate-engine/tree/main/packages/runner#readme",
   "bugs": {
-    "url": "https://github.com/LinQLab/nornpass/issues"
+    "url": "https://github.com/LinQLab/nornsgate-engine/issues"
   },
   "engines": {
     "node": ">=18"
   },
   "bin": {
-    "nornpass": "cli.js"
+    "nornsgate": "cli.js"
   },
   "scripts": {
     "run": "node cli.js"

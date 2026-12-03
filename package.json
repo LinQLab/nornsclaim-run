@@ -1,6 +1,6 @@
 {
-  "name": "nornpass",
-  "version": "1.0.1",
+  "name": "nornsgate-engine",
+  "version": "1.0.2",
   "description": "E2E gate + trace spine for AI coding agents (agent-agnostic). Root manifest for workspace-level shared dependencies.",
   "type": "commonjs",
   "license": "MIT",
@@ -19,11 +19,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LinQLab/nornpass.git"
+    "url": "git+https://github.com/LinQLab/nornsgate-engine.git"
   },
-  "homepage": "https://github.com/LinQLab/nornpass#readme",
+  "homepage": "https://github.com/LinQLab/nornsgate-engine#readme",
   "bugs": {
-    "url": "https://github.com/LinQLab/nornpass/issues"
+    "url": "https://github.com/LinQLab/nornsgate-engine/issues"
   },
   "engines": {
     "node": ">=18"
