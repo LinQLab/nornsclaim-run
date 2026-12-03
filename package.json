@@ -1,5 +1,5 @@
 {
-  "name": "nornsgate-engine",
+  "name": "nornsclaim-run",
   "version": "1.0.2",
   "description": "E2E gate + trace spine for AI coding agents (agent-agnostic). Root manifest for workspace-level shared dependencies.",
   "type": "commonjs",
@@ -19,11 +19,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LinQLab/nornsgate-engine.git"
+    "url": "git+https://github.com/LinQLab/nornsclaim-run.git"
   },
-  "homepage": "https://github.com/LinQLab/nornsgate-engine#readme",
+  "homepage": "https://github.com/LinQLab/nornsclaim-run#readme",
   "bugs": {
-    "url": "https://github.com/LinQLab/nornsgate-engine/issues"
+    "url": "https://github.com/LinQLab/nornsclaim-run/issues"
   },
   "engines": {
     "node": ">=18"

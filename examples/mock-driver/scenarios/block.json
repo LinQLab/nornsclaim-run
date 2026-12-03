@@ -2,7 +2,7 @@
   "id": "demo-mock-block",
   "domain": "example",
   "priority": "smoke",
-  "source": "nornpass mock driver 演示（driver=mock）：mock 产物违反契约 → block, exit 1",
+  "source": "nornsclaim-run mock driver 演示（driver=mock）：mock 产物违反契约 → block, exit 1",
   "description": "mock 层拦截用例：mock-agent 落盘 height=64，契约却要求 height=48（模拟一次违反高度契约的改版）——exit 0 的 agent + 违约的产物 = 门禁照样拦。用于验证「跑完≠通过」在 mock 层同样成立。",
   "instruction": "演示：渲染 composer 状态（契约开始）",
   "steps": [

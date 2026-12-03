@@ -1,4 +1,4 @@
-// Nornpass E2E Gate Runner v0.4 — driver 注册表 + Trace 脊椎 + 证据包（D-004/D-005/M5）
+// Nornsclaim-run E2E Gate Runner v0.4 — driver 注册表 + Trace 脊椎 + 证据包（D-004/D-005/M5）
 // 用法: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR]
 //                        [--flakyK=N] [--retryK=N] [--passK=N]
 //
@@ -268,7 +268,7 @@ if (final.report && flags['bundle-out']) {
   }
 }
 
-console.log('\n--- Nornpass Report ---');
+console.log('\n--- Nornsclaim-run Report ---');
 console.log(JSON.stringify(final.report || final, null, 2));
 
 // ---- 7. exit code ----

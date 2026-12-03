@@ -1,8 +1,8 @@
-# nornsgate-engine（诺伦之门引擎）
+# nornsclaim-run（诺伦之门引擎）
 
 **AI 编程 agent 的 E2E 门禁 + Trace 脊椎 —— agent 无关。**
 
-nornsgate-engine 让你把回归需求写成*场景*（scenario），通过 driver 适配器对**任何**
+nornsclaim-run 让你把回归需求写成*场景*（scenario），通过 driver 适配器对**任何**
 agent 跑一遍，再用硬断言检查证据。产出：判定（`pass` / `warn` / `block`）、
 机器可读报告、基于 OpenTelemetry 的 trace，以及需要向外分享证据时的**防篡改证据包**。
 
@@ -16,7 +16,7 @@ scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ Run
                                             退出码 0 / 1 / 2
 ```
 
-### nornsgate-engine 不是什么
+### nornsclaim-run 不是什么
 
 - 不是单元测试框架——代码测试仍归 pytest/vitest。
 - 不是可观测性平台。Trace v1 只做最小格式 + 最小 SDK，不做查询、聚合、看板、
@@ -27,7 +27,7 @@ scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ Run
 
 | 包 | 职责 |
 |---|---|
-| `packages/runner` | 主执行器：加载场景、分发 driver、落盘报告/trace/证据包。CLI 入口 `nornsgate` |
+| `packages/runner` | 主执行器：加载场景、分发 driver、落盘报告/trace/证据包。CLI 入口 `nornsclaim` |
 | `packages/nornfire` | 断言引擎：终态断言执行，保留 blocker 语义 |
 | `packages/watchship` | 门禁编排：`pass^k` 抗抖、blocker 一票否决、分数滑落检测、flaky 档位 |
 | `packages/recorder` | 最小埋点 SDK：`startRun`/`recordToolCall`/`recordApproval`/`endRun` → trace JSON（原生 OTel span） |
@@ -42,8 +42,8 @@ scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ Run
 要求 Node.js >= 18。
 
 ```bash
-git clone https://github.com/LinQLab/nornsgate-engine.git
-cd nornsgate-engine
+git clone https://github.com/LinQLab/nornsclaim-run.git
+cd nornsclaim-run
 npm install
 npm test        # 7 个测试套件全绿
 ```
@@ -99,7 +99,7 @@ driver 名、缺参数，一律退出码 `2`——配置错误绝不伪装成「
 ## 可分享的证据包
 
 `airmark` 把「报告 + 已脱敏 trace + 版本 profile + 第一错定位 + SHA-256 完整性」
-封成一个 JSON 单元（`nornsgate-engine-evidence/0.1.0`）。脱敏是硬闸：trace 不是
+封成一个 JSON 单元（`nornsclaim-run-evidence/0.1.0`）。脱敏是硬闸：trace 不是
 `meta.redacted: true` 时拒绝出包——raw trace 不可能泄漏进对外证据包。
 
 ```bash

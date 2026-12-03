@@ -3,7 +3,7 @@
   "domain": "example",
   "priority": "smoke",
   "runtime": "mistcode-runtime",
-  "source": "nornpass T3.5 mistcode driver 演示（2026-12-01）：真实 MistCode agent 离线脚本模式，写入符合契约 → 放行",
+  "source": "nornsclaim-run T3.5 mistcode driver 演示（2026-12-01）：真实 MistCode agent 离线脚本模式，写入符合契约 → 放行",
   "description": "真实 agent 正向用例：write_file 落盘 dogfood-output.txt 且内容命中断言。注意跑的是生产工具循环（anvil 落盘 + full 档自动审批留痕），不是 mock 分支",
   "instruction": "把门禁状态写进 dogfood-output.txt",
   "workspace": "../ws-pass",

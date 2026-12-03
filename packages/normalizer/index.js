@@ -18,7 +18,7 @@ class NormalizerError extends Error {
 }
 
 // ---- 漂移映射（旧名 → 现行 glossbook 命名）----
-// v0.1：nornpass 自建 trace 格式首日上线，无历史债；此表留给上游 semconv 改名与
+// v0.1：nornsclaim-run 自建 trace 格式首日上线，无历史债；此表留给上游 semconv 改名与
 // 未来版本迁移。新增条目必须同时进 glossbook.ATTRIBUTES（单一事实源）。
 const DRIFT_MAP = {
   // 示例条目（v0.1 无实际债务，测试用）：

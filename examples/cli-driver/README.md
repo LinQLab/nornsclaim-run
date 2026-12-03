@@ -1,12 +1,12 @@
 # cli driver 示例 — 「任何能在终端跑的 agent 立即可用」
 
 本目录证明 driver 契约（`packages/runner/drivers/CONTRACT.md`）的核心承诺：
-**nornsgate-engine 不关心 agent 是什么，只要它能在命令行跑起来。**
+**nornsclaim-run 不关心 agent 是什么，只要它能在命令行跑起来。**
 
 `fake-agent.js` 是个 20 行的假 agent——它不代表任何真实产品，
 只是 cli driver 的最短活样本。换成你自己的 agent，只需改 `--cmd`。
 
-## 跑法（在 nornsgate-engine 仓库根）
+## 跑法（在 nornsclaim-run 仓库根）
 
 ```bash
 # 正向：agent 产出符合断言 → verdict pass, exit 0
@@ -27,7 +27,7 @@ node packages/runner/cli.js examples/cli-driver/scenarios/block-missing.json \
 - **workspace 隔离**：三个场景各自跑在独立工作区（`ws-*`），断言路径相对
   workspace 解析——由 cli driver 的 `resolveAssertions` 负责，runner 不感知此约定。
 - **`--cmd` 相对路径按调用目录解析**：driver spawn 子进程的 cwd 是 agent 工作区，
-  但 `--cmd` 里写的相对路径相对你调用 nornsgate-engine 的目录解析——否则 workspace 一换，
+  但 `--cmd` 里写的相对路径相对你调用 nornsclaim-run 的目录解析——否则 workspace 一换，
   你自己写的路径就失效（不存在时不改写，让 spawn 如实报错进 errors）。
 - **退出码 ≠ 通过**：三个场景里 agent 进程都正常退出（exit 0），拦截完全由
   nornfire 终态断言决定——这正是「driver 只负责跑和如实记录，判定在门禁」的契约 §2.1。

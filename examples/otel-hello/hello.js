@@ -10,7 +10,7 @@ const exporter = new InMemorySpanExporter();
 const provider = new NodeTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
 provider.register(); // 注册为全局 tracer provider（recorder 依赖同一机制）
 
-const tracer = api.trace.getTracer('nornpass-otel-hello', '0.1.0');
+const tracer = api.trace.getTracer('nornsclaim-run-otel-hello', '0.1.0');
 
 // 根 span：模拟一次 agent 运行
 const runSpan = tracer.startSpan('gen_ai.run');

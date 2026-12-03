@@ -1,4 +1,4 @@
-// Nornsgate-engine E2E Gate Runner — 最小原型
+// Nornsclaim-run E2E Gate Runner — 最小原型
 // ⚠️ M1 HelloWorld 切片存档（2026-12-01）：保留作里程碑证据，不是当前入口。
 // 当前入口是 cli.js（v0.3 driver 注册表版）；本文件不再被 package.json 引用。
 // 负责：读取 YAML 剧本 → 调用底座（promptfoo + OTel）→ nornfire 硬断言 →
@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 const scenarioPath = args[0];
 
 if (!scenarioPath) {
-  console.error('Usage: nornsgate run <scenario.yaml>');
+  console.error('Usage: nornsclaim run <scenario.yaml>');
   process.exit(1);
 }
 
@@ -58,7 +58,7 @@ async function runPromptfoo(scenario) {
       }
     ],
     verdict,                       // 'pass' | 'block'
-    meta: { tool: 'nornsgate-engine', startedAt: new Date().toISOString(), durationMs: 0, runnerVersion: '0.1.0' }
+    meta: { tool: 'nornsclaim-run', startedAt: new Date().toISOString(), durationMs: 0, runnerVersion: '0.1.0' }
   };
 
   return { exitCode, report };
@@ -88,7 +88,7 @@ function traceRun(spanName, tags = {}) {
 
 // ---- 4. Main ----
 async function main() {
-  traceRun('nornsgate-run', { scenario: path.basename(scenarioPath) });
+  traceRun('nornsclaim-run', { scenario: path.basename(scenarioPath) });
 
   let exitCode, report;
   try {

@@ -17,7 +17,7 @@ mistcode driver 接进 MistCode 的 AG-UI/SSE 事件流——**tool_start/tool_r
 - 审批走**真实闸口**（`approval: full` 自动批准，`approval_resolved{decision:"auto_approved"}` 留痕）
 - 门禁断言的是**工作区里真实生成的文件**
 
-## 跑法（在 nornsgate-engine 仓库根）
+## 跑法（在 nornsclaim-run 仓库根）
 
 ```bash
 export MISTCODE_ROOT=/c/Users/Myprogram/MistCode   # 或 --mistcode-root="C:\Users\Myprogram\MistCode"

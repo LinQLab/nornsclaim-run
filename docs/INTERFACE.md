@@ -1,4 +1,4 @@
-# Nornpass Interface 契约 v1.0
+# Nornsclaim-run Interface 契约 v1.0
 
 > 铁律一：本文件是所有 schema 的唯一事实源。代码实现以本文件为准；属性名/枚举/规则 id 的
 > 常量实现在 `packages/glossbook`（术语表），禁止在模块里另写一套。
@@ -8,7 +8,7 @@
 > 与 §5.4 报告互链字段（M4 出口条件）。
 > v0.3（2026-12-01）：M5 T5.1 新增 §7 Evidence Bundle schema（`nornpass-evidence/0.1.0`）
 > ——可分享证据包：报告 + trace + profile 版本钉桩 + 第一错定位 + 完整性摘要。
-> v1.0（2026-12-01）：M5 T5.3 发布冻结。契约进入稳定版；包版本 `nornpass@1.0.0`，
+> v1.0（2026-12-01）：M5 T5.3 发布冻结。契约进入稳定版；包版本 `nornsclaim-run@1.0.2`,
 > schema 标识保持 `0.1.0` 不变（避免破坏已落盘报告/trace/证据包的消费者，见 §1 版本纪律）。
 
 ## 1. 版本与范围
@@ -22,11 +22,11 @@
 | 证据包 | `nornpass-evidence` | `0.1.0` | 新增（M5，可分享外发单元） |
 
 版本纪律（铁律五，v1.0 澄清）：**两条独立版本轴**——
-① **软件版本**：`package.json` 的 `nornpass` / `@nornpass/runner` 均为 `1.0.0`（semver，随功能/修复递增）；
+① **软件版本**：`package.json` 的 `nornsclaim-run` / `@nornsclaim/runner` 均为 `1.0.2`（semver，随功能/修复递增）；
 ② **schema 版本**：上表各 schema 标识的 `x.y.z`（随数据格式破坏性变更才升）。
 历史上「packageVersion = schemaVersion」无法字面成立（5 个 schema 不可能同时等于一个包版本），
 v1.0 明确为「**schema 变更必须升版本 + CHANGELOG + 双边回归；包版本独立 semver**」。
-当前映射：`nornpass@1.0.0` ↔ report 0.1.0 / trace 0.1.0 / scenario 0.1 / driver 0.1 / evidence 0.1.0
+当前映射：`nornsclaim-run@1.0.2` ↔ report 0.1.0 / trace 0.1.0 / scenario 0.1 / driver 0.1 / evidence 0.1.0
 （这些 schema 自 M2/M4/M5 实跑起稳定，升版会破坏已落盘证据包与消费端硬编码，故冻结）。
 
 OTel GenAI semconv 是上游 Development：埋点命名基线钉 `app.semconv.commit`
@@ -173,7 +173,7 @@ full 档场景 v1 不收。
   "createdAt": "ISO-8601",
   "verdict": "pass | warn | block",           // = report.verdict，不重新判定
   "profile": {
-    "nornpassVersion": "0.4.0",               // runner 包版本（packageVersion）
+    "nornsclaimVersion": "0.4.0",               // runner 包版本（packageVersion）
     "gitCommit": "<sha>",                     // 证据产生时的组合 git HEAD（无 git 则 null）
     "schemaVersions": {                       // 所有参与组件的版本钉桩（铁律五）
       "report": "0.1.0", "trace": "0.1.0", "scenario": "0.1", "driver": "0.1"
@@ -220,6 +220,6 @@ full 档场景 v1 不收。
 ### 7.2 profile 版本化
 
 `profile.gitCommit` 取组合 git HEAD（用 `git rev-parse HEAD`，失败记 `null` 不阻塞出包）；
-`nornpassVersion` 取 `@nornpass/runner` 的 `package.json`；`semconv` 取 trace 根 span 的
+`nornsclaimVersion` 取 `@nornsclaim/runner` 的 `package.json`；`semconv` 取 trace 根 span 的
 `app.semconv.commit`；schemaVersions 取 INTERFACE §1 表（代码侧常量在 glossbook）。
 **同一 server 两条线（E2E 门禁 / 质量层）产出的报告必须同构**——都走本 schema。

@@ -1,8 +1,8 @@
-# nornsgate-engine
+# nornsclaim-run
 
 **E2E gate + trace spine for AI coding agents — agent-agnostic.**
 
-nornsgate-engine lets you write *scenarios* (reproducible task descriptions), run them
+nornsclaim-run lets you write *scenarios* (reproducible task descriptions), run them
 against **any** agent through a driver adapter, then apply hard gate assertions
 to the evidence. You get a verdict (`pass` / `warn` / `block`), a machine-readable
 report, an OpenTelemetry-flavored trace, and — when you need to share proof with
@@ -18,7 +18,7 @@ scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult ev
                                           exit code 0 / 1 / 2
 ```
 
-### What nornsgate-engine is not
+### What nornsclaim-run is not
 
 - Not a unit-test framework (pytest/vitest still own your code tests).
 - Not an observability platform. Trace v1 is a minimal schema + minimal SDK —
@@ -29,7 +29,7 @@ scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult ev
 
 | Package | Role |
 |---|---|
-| `packages/runner` | The runner. Loads scenarios, dispatches drivers, writes reports/traces/bundles. CLI entry `nornsgate`. |
+| `packages/runner` | The runner. Loads scenarios, dispatches drivers, writes reports/traces/bundles. CLI entry `nornsclaim`. |
 | `packages/nornfire` | Assertion engine — executes final-state assertions, keeps blocker semantics. |
 | `packages/watchship` | Gate orchestration — `pass^k`, one-vote veto for blockers, regression detection, flaky tiers. |
 | `packages/recorder` | Minimal instrumentation SDK. `startRun` / `recordToolCall` / `recordApproval` / `endRun` → trace JSON (native OpenTelemetry spans). |
@@ -44,8 +44,8 @@ scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult ev
 Requires Node.js >= 18.
 
 ```bash
-git clone https://github.com/LinQLab/nornsgate-engine.git
-cd nornsgate-engine
+git clone https://github.com/LinQLab/nornsclaim-run.git
+cd nornsclaim-run
 npm install
 npm test        # 7 test suites, all green
 ```
@@ -103,7 +103,7 @@ Full contract: [`packages/runner/drivers/CONTRACT.md`](packages/runner/drivers/C
 ## Shareable evidence bundles
 
 `airmark` seals a report + redacted trace + version profile + first-error
-locator + SHA-256 integrity into one JSON unit (`nornsgate-engine-evidence/0.1.0`).
+locator + SHA-256 integrity into one JSON unit (`nornsclaim-run-evidence/0.1.0`).
 Redaction is a hard gate: a bundle refuses to build if the trace is not
 `meta.redacted: true` — you cannot leak a raw trace into a shared bundle.
 

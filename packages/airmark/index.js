@@ -206,7 +206,7 @@ function buildBundle(options = {}) {
   const root = findRootSpan(trace);
   const rootRepo = repoRoot || options.baseDir || process.cwd();
   const profile = {
-    nornpassVersion: options.nornpassVersion || runnerVersion(rootRepo),
+    nornsclaimVersion: options.nornsclaimVersion || runnerVersion(rootRepo),
     gitCommit: options.gitCommit !== undefined ? options.gitCommit : gitHead(rootRepo),
     schemaVersions: { ...G.SCHEMA_VERSIONS },
     semconv: (root && root.attributes?.[G.ATTRIBUTES.SEMCONV_COMMIT]) || null,

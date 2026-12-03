@@ -1,4 +1,4 @@
-# nornsgate-engine · 标识资产
+# nornsclaim-run · 标识资产
 
 AI coding agent 的 E2E 门禁 / Trace 脊椎 / 外发证据链工具。标识由**闸门图形**与**等宽字标**构成，两者可拆分使用。
 
@@ -26,15 +26,15 @@ AI coding agent 的 E2E 门禁 / Trace 脊椎 / 外发证据链工具。标识�
 
 | 文件 | 用途 |
 | --- | --- |
-| `nornsgate-symbol-pass.svg` | 主符号 · pass 态 · 透明底 |
-| `nornsgate-symbol-block.svg` | 主符号 · block 态（加封门横梁 + 红方块）· 透明底 |
-| `nornsgate-symbol-inverse.svg` | 主符号 · 深底反白 · 透明底 |
-| `nornsgate-symbol-closed.svg` | 备选：四边全闭合闸口（方块移入框内右下角） |
-| `nornsgate-favicon-16.svg` | 16px 简化：去方块，仅留开口框 |
-| `nornsgate-favicon-32.svg` | 32px：保留方块 |
-| `nornsgate-lockup-light.svg` | 横版组合 · 浅底 |
-| `nornsgate-lockup-dark.svg` | 横版组合 · 深底 |
-| `nornsgate-lockup-block.svg` | 横版组合 · block 态演示 |
+| `nornsclaim-symbol-pass.svg` | 主符号 · pass 态 · 透明底 |
+| `nornsclaim-symbol-block.svg` | 主符号 · block 态（加封门横梁 + 红方块）· 透明底 |
+| `nornsclaim-symbol-inverse.svg` | 主符号 · 深底反白 · 透明底 |
+| `nornsclaim-symbol-closed.svg` | 备选：四边全闭合闸口（方块移入框内右下角） |
+| `nornsclaim-favicon-16.svg` | 16px 简化：去方块，仅留开口框 |
+| `nornsclaim-favicon-32.svg` | 32px：保留方块 |
+| `nornsclaim-lockup-light.svg` | 横版组合 · 浅底 |
+| `nornsclaim-lockup-dark.svg` | 横版组合 · 深底 |
+| `nornsclaim-lockup-block.svg` | 横版组合 · block 态演示 |
 | `preview-*.png` | 预览图，仅供查看，正式使用请取 SVG |
 
 文字已转曲，SVG 不依赖本地字体。
@@ -48,5 +48,5 @@ AI coding agent 的 E2E 门禁 / Trace 脊椎 / 外发证据链工具。标识�
 
 ## 两处设计判断
 
-1. **右下开口，而非四边封闭**。你写的是"封闭闸口"，但完全闭合的方框在 16–32px 会被读成复选框（☑），且失去"门"的方向。所以主标留 176 的开口，把"通过"交给方块承担；字面版另存为 `nornsgate-symbol-closed.svg`，可直接替换。
+1. **右下开口，而非四边封闭**。你写的是"封闭闸口"，但完全闭合的方框在 16–32px 会被读成复选框（☑），且失去"门"的方向。所以主标留 176 的开口，把"通过"交给方块承担；字面版另存为 `nornsclaim-symbol-closed.svg`，可直接替换。
 2. **三条线的交织没有做成发丝级错缝**。三条等宽线在四角做实心搭接后，视觉上就是一条闭合边框；再叠加 8px 的线股交错，在 favicon 和终端里会糊成脏边。交织关系改由"门洞处两条边收口 + 方块贴内沿"表达，保留非对称与方向感，牺牲了线的分层读感。

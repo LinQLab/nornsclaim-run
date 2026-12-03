@@ -21,7 +21,7 @@ const G = require('../glossbook');
  * @param {string} [opts.tracerName] - tracer 名
  * @param {string} [opts.tracerVersion]
  */
-function createRecorder({ serviceName = 'nornpass', tracerName = 'nornpass-recorder', tracerVersion = G.GLOSSARY_VERSION } = {}) {
+function createRecorder({ serviceName = 'nornsclaim-run', tracerName = 'nornsclaim-run-recorder', tracerVersion = G.GLOSSARY_VERSION } = {}) {
   const exporter = new InMemorySpanExporter();
   const provider = new NodeTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
   // 必须注册全局（ContextManager + provider）：否则 api.context.with/setSpan 是 no-op，

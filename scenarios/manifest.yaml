@@ -1,6 +1,6 @@
 schema: eddastone-scenario/0.1
 library: eddastone-scenario-library
-maintainer: nornsgate-engine (E2E 门禁线)
+maintainer: nornsclaim-run (E2E 门禁线)
 updatedAt: "2026-12-01"
 
 # 域 → 真实来源映射（铁律七：每条场景必须能回答「拦的是 MistCode 哪个已发生或高概率改版」）

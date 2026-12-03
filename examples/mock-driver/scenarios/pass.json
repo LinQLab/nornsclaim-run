@@ -2,7 +2,7 @@
   "id": "demo-mock-pass",
   "domain": "example",
   "priority": "smoke",
-  "source": "nornpass mock driver 演示（driver=mock）：mock runtime 产物符合契约 → pass, exit 0",
+  "source": "nornsclaim-run mock driver 演示（driver=mock）：mock runtime 产物符合契约 → pass, exit 0",
   "description": "mock 层正向用例：mock-agent 按 steps 的 action 生成 mock-out/composer-state.txt，断言 height=64 契约命中。mock runtime 只模拟「一次改版后的产物状态」，不执行真实代码——mock 层验证的是链路（驱动→落盘→断言→verdict），不是 agent 能力。",
   "instruction": "演示：渲染 composer 状态",
   "steps": [

@@ -53,7 +53,7 @@ function fixture(overrides = {}) {
 
 function build(overrides = {}) {
   const { report, trace } = fixture(overrides);
-  return A.buildBundle({ report, trace, gitCommit: 'deadbeef', nornpassVersion: '0.4.0', now: '2026-12-01T12:00:00.000Z' });
+  return A.buildBundle({ report, trace, gitCommit: 'deadbeef', nornsclaimVersion: '0.4.0', now: '2026-12-01T12:00:00.000Z' });
 }
 
 check('1. 证据包结构 + schema 版本', () => {
@@ -66,7 +66,7 @@ check('1. 证据包结构 + schema 版本', () => {
 check('2. profile 版本化（git / 包 / schema / semconv / driver / scenario）', () => {
   const b = build();
   assert.strictEqual(b.profile.gitCommit, 'deadbeef');
-  assert.strictEqual(b.profile.nornpassVersion, '0.4.0');
+  assert.strictEqual(b.profile.nornsclaimVersion, '0.4.0');
   assert.strictEqual(b.profile.semconv, G.SEMCONV.PIN);
   assert.strictEqual(b.profile.schemaVersions.trace, G.TRACE_SCHEMA.VERSION);
   assert.strictEqual(b.profile.driver.name, 'mistcode');

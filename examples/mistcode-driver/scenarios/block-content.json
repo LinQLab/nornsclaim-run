@@ -3,7 +3,7 @@
   "domain": "example",
   "priority": "smoke",
   "runtime": "mistcode-runtime",
-  "source": "nornpass T3.5 mistcode driver 演示（2026-12-01）：agent 正常跑完但产物内容不符 → 拦截",
+  "source": "nornsclaim-run T3.5 mistcode driver 演示（2026-12-01）：agent 正常跑完但产物内容不符 → 拦截",
   "description": "真实 agent 拦截用例：agent exit 0、工具 ok、审批通过，但落盘内容是 gate=open，与契约 gate=held 不符——退出码和工具状态全绿，门禁照样拦",
   "instruction": "把门禁状态写进 dogfood-output.txt",
   "workspace": "../ws-content",

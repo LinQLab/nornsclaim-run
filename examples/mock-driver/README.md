@@ -7,7 +7,7 @@
 链路（驱动 → 落盘 → 断言 → verdict → exit code），**不是 agent 能力**——agent 行为的
 证据由 `examples/cli-driver`（黑盒）与 `examples/mistcode-driver`（真实 SSE 轨迹）承担。
 
-## 跑法（在 nornsgate-engine 仓库根）
+## 跑法（在 nornsclaim-run 仓库根）
 
 ```bash
 # 正向：mock 产物符合契约 → pass, exit 0
