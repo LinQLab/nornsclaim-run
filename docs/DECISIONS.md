@@ -62,3 +62,20 @@
   4. AgentForge 组合 git init（此前无版本控制），基线 + T5.1/T5.2/T5.3 原子提交
 - **影响**：v1 交付冻结；后续 breaking schema 变更需新 D-xxx 决策 + 双边迁移
 - **待办**：~~INTERFACE v1.0 版本纪律澄清~~（已完成）；~~CHANGELOG v1.0.0~~（已完成）
+
+## 2026-12-03 D-007：项目重命名 — nornpass → nornsgate-engine
+
+- **决策人**：LinQ
+- **内容**：项目总名由 `nornpass` 改为 `nornsgate-engine`（`norns` + `gate` + `-engine`），理由：
+  1. `nornpass` 与 `NordPass`（密码管理器大厂产品）读音过近，检索和商标易混淆；
+  2. `pass` 后缀在开源生态中过于通用，缺乏辨识度；
+  3. `gate` 更精准地表达「E2E 门禁」核心语义，与 `watchship`（塔台）、`airmark`（适航证）同一北欧航海命名语境；
+  4. `-engine` 作为技术后缀，突出这是核心执行引擎，而非单一 CLI 工具。
+- **影响**：
+  - 包名：`nornpass` → `nornsgate-engine`；`@nornpass/runner` → `@nornsgate/runner`；bin `nornpass` → `nornsgate`
+  - scope：`@nornpass/*` → `@nornsgate/*`
+  - 仓库名：`nornpass` → `nornsgate-engine`
+  - schema 标识：`nornpass-report/trace/evidence` → `nornsgate-engine-report/trace/evidence`（破坏性变更，需 v1.1.0 + 双边回归）
+  - README/CHANGELOG/命名定稿 同步更新
+- **查重**：npm `nornsgate-engine` FREE，GitHub 仓库 0 结果（2026-12-03）
+- **待办**：INTERFACE.md schema 标识同步更新；GitHub 私有仓库重建；MistCode 端硬编码同步迁移
