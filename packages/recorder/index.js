@@ -169,7 +169,7 @@ function createRecorder({ serviceName = 'nornpass', tracerName = 'nornpass-recor
             driver: { name: runHandle.meta.driverName, kind: runHandle.meta.driverKind },
             spanCount: spans.length
           },
-          spans: spans.slice().sort((a, b) => (a.startTime < b.startTime ? 1 : -1)) // 根在前
+          spans: spans.slice().sort((a, b) => (a.startTime > b.startTime ? -1 : a.startTime < b.startTime ? 1 : 0)) // startTime 倒序，根 span 收尾在末位；tie 保序（比较器必须一致——恒 -1 则同一毫秒未定义，实测抓到 flaky）
         };
       } catch (e) {
         // 埋点失败不许冒充运行失败；但留痕——否则「trace 静默消失」不可排查
