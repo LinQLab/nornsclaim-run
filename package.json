@@ -1,16 +1,41 @@
 {
   "name": "nornpass",
   "version": "1.0.0",
-  "private": true,
-  "description": "Nornpass — E2E gate + trace spine (agent-agnostic). Root manifest for workspace-level shared dependencies.",
+  "description": "E2E gate + trace spine for AI coding agents (agent-agnostic). Root manifest for workspace-level shared dependencies.",
   "type": "commonjs",
+  "license": "MIT",
+  "author": "LinQ",
+  "keywords": [
+    "e2e",
+    "gate",
+    "quality-gate",
+    "ai-agent",
+    "llm",
+    "opentelemetry",
+    "trace",
+    "evidence",
+    "redaction",
+    "agent-agnostic"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinQLab/nornpass.git"
+  },
+  "homepage": "https://github.com/LinQLab/nornpass#readme",
+  "bugs": {
+    "url": "https://github.com/LinQLab/nornpass/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "node test_glossbook.js && node test_recorder.js && node test_normalizer.js && node test_watchship.js && node test_nornfire.js && node test_nornfire2.js && node test_nornfire3.js",
+    "test": "node test_glossbook.js && node test_recorder.js && node test_normalizer.js && node test_watchship.js && node test_nornfire.js && node test_nornfire2.js && node test_nornfire3.js && node test_airmark.js",
     "example:otel-hello": "node examples/otel-hello/hello.js"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
     "@opentelemetry/sdk-trace-node": "^2.12.1",
-    "@opentelemetry/semantic-conventions": "^1.45.0"
+    "@opentelemetry/semantic-conventions": "^1.45.0",
+    "js-yaml": "^4.1.0"
   }
 }

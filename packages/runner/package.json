@@ -3,15 +3,27 @@
   "version": "1.0.0",
   "description": "Nornpass E2E gate runner — drives scenarios, assertions, and reports",
   "type": "module",
+  "license": "MIT",
+  "author": "LinQ",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinQLab/nornpass.git",
+    "directory": "packages/runner"
+  },
+  "homepage": "https://github.com/LinQLab/nornpass/tree/main/packages/runner#readme",
+  "bugs": {
+    "url": "https://github.com/LinQLab/nornpass/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "bin": {
     "nornpass": "cli.js"
   },
   "scripts": {
-    "run": "node cli.js",
-    "smoke": "node cli.js scenarios/ui-composer/composer-single-line.json"
+    "run": "node cli.js"
   },
   "dependencies": {
-    "js-yaml": "^4.1.0",
-    "open": "^8.4.0"
+    "js-yaml": "^4.1.0"
   }
 }
