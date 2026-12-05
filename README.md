@@ -4,10 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-green.svg?style=flat-square)](https://nodejs.org)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/nornsclaim-lockup-dark.svg">
-  <img src="assets/logo/nornsclaim-lockup-light.svg" alt="nornsclaim-run · 闸门门禁 / Trace 脊椎 / 证据链" width="260">
-</picture>
+<p align="center">
+  <img src="assets/logo/nornsclaim-social-preview.png" alt="nornsclaim-run — E2E gate + trace spine for AI coding agents" width="560">
+</p>
 
 **E2E quality gate + trace spine for AI coding agents — agent-agnostic.**
 

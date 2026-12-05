@@ -1,5 +1,9 @@
 # nornsclaim-run（诺伦之门引擎）
 
+<p align="center">
+  <img src="assets/logo/nornsclaim-social-preview.png" alt="nornsclaim-run — AI 编程 agent 的 E2E 门禁 + Trace 脊椎" width="560">
+</p>
+
 **AI 编程 agent 的 E2E 门禁 + Trace 脊椎 —— agent 无关。**
 
 nornsclaim-run 让你把回归需求写成*场景*（scenario），通过 driver 适配器对**任何**
