@@ -26,24 +26,20 @@ AI coding agent 的 E2E 门禁 / Trace 脊椎 / 外发证据链工具。标识�
 
 | 文件 | 用途 |
 | --- | --- |
-| `nornsclaim-symbol-pass.svg` | 主符号 · pass 态 · 透明底 |
-| `nornsclaim-symbol-block.svg` | 主符号 · block 态（加封门横梁 + 红方块）· 透明底 |
-| `nornsclaim-symbol-inverse.svg` | 主符号 · 深底反白 · 透明底 |
-| `nornsclaim-symbol-closed.svg` | 备选：四边全闭合闸口（方块移入框内右下角） |
-| `nornsclaim-favicon-16.svg` | 16px 简化：去方块，仅留开口框 |
 | `nornsclaim-favicon-32.svg` | 32px：保留方块 |
-| `nornsclaim-lockup-light.svg` | 横版组合 · 浅底 |
-| `nornsclaim-lockup-dark.svg` | 横版组合 · 深底 |
-| `nornsclaim-lockup-block.svg` | 横版组合 · block 态演示 |
-| `preview-*.png` | 预览图，仅供查看，正式使用请取 SVG |
+| `nornsclaim-lockup-light.svg` | 横版组合 · 浅底（深青字标） |
+| `nornsclaim-lockup-dark.svg` | 横版组合 · 深底（浅青字标） |
+| `nornsclaim-social-preview.svg` | GitHub 社交预览图 1280×640 |
+| `nornsclaim-social-preview.png` | 社交预览图的 PNG 导出版 |
 
-文字已转曲，SVG 不依赖本地字体。
+字标与预览图文字为 `<text>` 元素（Arial/Helvetica Bold），依赖阅读端字体；
+闸门图形为纯矢量组件，任何变体可零依赖渲染。
 
 ## 用法
 
-- 最小尺寸：符号 ≥ 16px（用 `favicon-16.svg`），组合标 ≥ 120px 宽。
+- 最小尺寸：符号 ≥ 16px，组合标 ≥ 120px 宽。
 - 安全边距：图形四周留 ≥ 0.5 倍线宽，不压字、不加描边、不加投影、不做渐变。
-- 深色界面用 `*-inverse` 或 `lockup-dark`；不要在中间灰底上直接放符号。
+- GitHub README（默认浅色底）用 `lockup-light`；深色界面用 `lockup-dark`。
 - pass / block 只通过方块颜色和封门横梁区分，不改变轮廓，保证同尺寸下不跳动。
 
 ## 两处设计判断

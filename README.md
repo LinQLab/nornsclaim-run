@@ -6,7 +6,7 @@
 [![gate](https://github.com/LinQLab/nornsclaim-run/actions/workflows/gate.yml/badge.svg)](https://github.com/LinQLab/nornsclaim-run/actions/workflows/gate.yml)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/logo/nornsclaim-lockup-light.svg" alt="nornsclaim-run" width="360">
 </p>
 
 <p align="center">
@@ -134,7 +134,7 @@ Full schema: [`docs/INTERFACE.md §7`](docs/INTERFACE.md).
 
 Two independent axes:
 
-- **Software version** — semver, latest release `v1.1.0`.
+- **Software version** — semver, latest release `v1.1.1`.
 - **Schema versions** — report/trace/evidence `0.1.0`, scenario/driver `0.1`.
   Frozen for v1; changes require a version bump + CHANGELOG + dual-sided regression.
 

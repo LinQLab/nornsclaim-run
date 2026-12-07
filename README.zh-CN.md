@@ -1,7 +1,7 @@
 # nornsclaim-run（诺伦之门引擎）
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/logo/nornsclaim-lockup-light.svg" alt="nornsclaim-run" width="360">
 </p>
 
 <p align="center">
@@ -141,7 +141,7 @@ node packages/runner/cli.js scenarios/foo.json --bundle-out=evidence/foo.json
 
 ## 版本双轴
 
-- **软件版本**：semver，当前发布版 `v1.1.0`。
+- **软件版本**：semver，当前发布版 `v1.1.1`。
 - **schema 版本**：report / trace / evidence `0.1.0`，scenario / driver `0.1`，
   v1 冻结——升版会破坏已落盘的证据包与消费端硬编码。schema 变更必须升版本 +
   记 CHANGELOG + 双边回归，铁律见 [AGENTS.md](docs/AGENTS.md)。
