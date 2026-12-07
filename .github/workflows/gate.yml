@@ -1,0 +1,41 @@
+name: gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate-pass:
+    name: 'Gate — pass scenario (must stay green)'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci --no-audit --no-fund
+      - name: 'Run mock pass scenario'
+        run: node packages/runner/cli.js examples/mock-driver/scenarios/pass.json --driver=mock
+
+  gate-block:
+    name: 'Gate — regression replay (must be caught)'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci --no-audit --no-fund
+      - name: 'Run mock block scenario (expected to fail)'
+        id: replay
+        continue-on-error: true
+        run: node packages/runner/cli.js examples/mock-driver/scenarios/block.json --driver=mock
+      - name: 'Assert the block was caught'
+        if: always()
+        run: |
+          if [ "${{ steps.replay.outcome }}" != "failure" ]; then
+            echo "::error::block scenario did not fail — the gate lost its teeth"
+            exit 1
+          fi
+          echo "::notice::regression replay correctly blocked, exit code propagated"

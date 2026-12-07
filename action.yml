@@ -1,0 +1,47 @@
+name: 'nornsclaim-run'
+description: 'E2E gate for AI coding agents — run a scenario and block silent regressions with hard assertions before merge'
+author: 'LinQ'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  scenario:
+    description: 'Scenario file path, relative to working-directory (e.g. examples/mock-driver/scenarios/pass.json)'
+    required: true
+  driver:
+    description: 'Driver name registered by the runner (mock | cli)'
+    required: false
+    default: 'mock'
+  cmd:
+    description: 'Agent command for the cli driver, e.g. "node my-agent.js"'
+    required: false
+    default: ''
+  version:
+    description: 'nornsclaim-run version to run via npx'
+    required: false
+    default: '1.0.3'
+  working-directory:
+    description: 'Directory the gate runs in'
+    required: false
+    default: '.'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: 'Setup Node.js'
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: 'Run nornsclaim-run gate'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        set -euo pipefail
+        args=(--driver="${{ inputs.driver }}")
+        if [ -n "${{ inputs.cmd }}" ]; then
+          args+=(--cmd="${{ inputs.cmd }}")
+        fi
+        npx --yes nornsclaim-run@${{ inputs.version }} "${{ inputs.scenario }}" "${args[@]}"
