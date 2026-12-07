@@ -47,7 +47,16 @@ if (!scenarioPath) {
   process.exit(2);
 }
 
-const resolved = path.resolve(ROOT, scenarioPath);
+// ---- 场景路径解析：cwd 优先，包根回退 ----
+// cwd 优先：外部用户在自己项目里跑自己的 scenarios/foo.json 按直觉工作；
+// 包根回退：仓库内狗粮场景与 npx 场景（examples/mock-driver/...）随包分发仍可直接跑。
+function resolveScenarioPath(p) {
+  const cwdAbs = path.resolve(process.cwd(), p);
+  if (fs.existsSync(cwdAbs)) return cwdAbs;
+  return path.resolve(ROOT, p);
+}
+
+const resolved = resolveScenarioPath(scenarioPath);
 if (!fs.existsSync(resolved)) {
   console.error(`Scenario not found: ${resolved}`);
   process.exit(2);
