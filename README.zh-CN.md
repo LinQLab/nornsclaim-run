@@ -1,14 +1,16 @@
 # nornsclaim-run（诺伦之门引擎）
 
 <p align="center">
-  <img src="assets/logo/nornsclaim-social-preview.png" alt="nornsclaim-run — AI 编程 agent 的 E2E 门禁 + Trace 脊椎" width="560">
+  <img src="assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
 </p>
 
-**AI 编程 agent 的 E2E 门禁 + Trace 脊椎 —— agent 无关。**
+<p align="center">
+  <img src="assets/demo/demo-terminal.svg" alt="nornsclaim-run 演示：mock driver 的 pass 与 block 判定" width="760">
+</p>
 
-nornsclaim-run 让你把回归需求写成*场景*（scenario），通过 driver 适配器对**任何**
-agent 跑一遍，再用硬断言检查证据。产出：判定（`pass` / `warn` / `block`）、
-机器可读报告、基于 OpenTelemetry 的 trace，以及需要向外分享证据时的**防篡改证据包**。
+## 拦住 AI coding agent 的“静默回归”
+
+`nornsclaim-run` 把任务写成场景，通过 driver 适配器对**任何** agent 跑一遍，再用硬断言检查证据。产出 `pass` / `warn` / `block` 判定、机器可读报告、OpenTelemetry 风格的 trace，以及需要外部举证时的防篡改证据包。
 
 ```
 scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ RunResult 证据
@@ -26,6 +28,15 @@ scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ Run
 - 不是可观测性平台。Trace v1 只做最小格式 + 最小 SDK，不做查询、聚合、看板、
   评分后端。
 - 不绑定任何 agent。MistCode 只是 driver 之一，用于狗粮验收。
+
+## 适合谁
+
+| 如果你… | 可用来… |
+|---|---|
+| 在 CI 或本地回路里跑 AI coding agent | 在合并/发布前加一道 E2E 门禁 |
+| 需要机器可判定的 agent 行为 | 用场景代替肉眼翻聊天记录 |
+| 需要对外举证 | 产出防篡改证据包 |
+| 想保持 agent 无关 | 用统一 `run(task, scenario)` driver 契约解耦 |
 
 ## 包结构
 
@@ -115,12 +126,12 @@ node packages/runner/cli.js scenarios/foo.json --bundle-out=evidence/foo.json
 
 ## 版本双轴
 
-- **软件版本**：semver，当前 `1.0.0`。
+- **软件版本**：semver，当前发布版 `v1.0.1`。
 - **schema 版本**：report / trace / evidence `0.1.0`，scenario / driver `0.1`，
   v1 冻结——升版会破坏已落盘的证据包与消费端硬编码。schema 变更必须升版本 +
   记 CHANGELOG + 双边回归，铁律见 [AGENTS.md](docs/AGENTS.md)。
 
-## v1.0.0 明确不包含
+## v1.0.x 明确不包含
 
 诚实的范围边界（见 [INTERFACE.md §6](docs/INTERFACE.md)）：
 

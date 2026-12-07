@@ -5,16 +5,16 @@
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-green.svg?style=flat-square)](https://nodejs.org)
 
 <p align="center">
-  <img src="assets/logo/nornsclaim-social-preview.png" alt="nornsclaim-run — E2E gate + trace spine for AI coding agents" width="560">
+  <img src="assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
 </p>
 
-**E2E quality gate + trace spine for AI coding agents — agent-agnostic.**
+<p align="center">
+  <img src="assets/demo/demo-terminal.svg" alt="nornsclaim-run demo: mock driver pass and block verdicts" width="760">
+</p>
 
-`nornsclaim-run` lets you write *scenarios* (reproducible task descriptions), run them
-against **any** agent through a driver adapter, then apply hard gate assertions
-to the evidence. You get a verdict (`pass` / `warn` / `block`), a machine-readable
-report, an OpenTelemetry-flavored trace, and — when you need to share proof with
-someone else — a tamper-evident *evidence bundle*.
+## Stop AI coding agents from shipping silent regressions
+
+`nornsclaim-run` turns a task into a scenario, runs it against **any** agent through a driver adapter, and gates the evidence with hard assertions. You get a `pass`, `warn`, or `block` verdict, a machine-readable report, an OpenTelemetry-flavored trace, and—when you need external proof—a tamper-evident evidence bundle.
 
 ```
 scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult evidence
@@ -25,6 +25,15 @@ scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult ev
                                                                           │
                                                             exit code 0 / 1 / 2
 ```
+
+## Who it is for
+
+| If you… | Then use it to… |
+|---|---|
+| Run AI coding agents in CI or local loops | Add an E2E gate before merge or release |
+| Need machine-checkable agent behavior | Write scenarios instead of eyeballing transcripts |
+| Need shareable proof | Emit tamper-evident evidence bundles |
+| Want agent portability | Keep runners decoupled by a single `run(task, scenario)` driver contract |
 
 ## What it is
 
@@ -109,11 +118,13 @@ Full schema: [`docs/INTERFACE.md §7`](docs/INTERFACE.md).
 
 Two independent axes:
 
-- **Software version** — semver, currently `1.0.0`.
+- **Software version** — semver, latest release `v1.0.1`.
 - **Schema versions** — report/trace/evidence `0.1.0`, scenario/driver `0.1`.
   Frozen for v1; changes require a version bump + CHANGELOG + dual-sided regression.
 
-## v1.0.0 known limits (honest scope)
+## v1.0.x known limits
+
+(honest scope)
 
 - Smoke-tier scenarios only (`full` tier not yet).
 - MistCode driver declares `missing: ["spans"]` — SDK-native span dump not yet implemented.

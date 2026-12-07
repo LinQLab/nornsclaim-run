@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-label="nornsclaim-run mock driver pass and block demo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111a2b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2FBF71"/>
+      <stop offset="1" stop-color="#1F4E6B"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .panel { fill: #0f172a; stroke: #1e293b; rx: 14; }
+      .chrome { fill: #162033; }
+      .title { fill: #cbd5e1; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+      .subtitle { fill: #7dd3fc; font-size: 13px; }
+      .label { fill: #94a3b8; font-size: 13px; }
+      .command { fill: #e2e8f0; font-size: 15px; }
+      .ok { fill: #2FBF71; font-size: 15px; font-weight: 700; }
+      .bad { fill: #E5484D; font-size: 15px; font-weight: 700; }
+      .info { fill: #cbd5e1; font-size: 14px; }
+      .dim { fill: #64748b; font-size: 12.5px; }
+      .bar { fill: url(#accent); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="680" rx="20" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="10" rx="5" class="bar"/>
+
+  <text x="48" y="62" class="mono title">nornsclaim-run</text>
+  <text x="48" y="88" class="mono subtitle">scenario → driver → evidence → hard gate → exit 0 / 1 / 2</text>
+  <text x="48" y="112" class="mono dim">Minimal end-to-end run with the bundled mock driver. No agent claims, just the gate pipeline.</text>
+
+  <g transform="translate(48,150)">
+    <rect width="530" height="300" rx="14" class="panel"/>
+    <rect width="530" height="44" rx="14" class="chrome"/>
+    <circle cx="24" cy="22" r="5" fill="#E5484D"/>
+    <circle cx="42" cy="22" r="5" fill="#f59e0b"/>
+    <circle cx="60" cy="22" r="5" fill="#2FBF71"/>
+    <text x="80" y="27" class="mono label">pass → verdict: pass</text>
+
+    <text x="24" y="82" class="mono command">$ npx node packages/runner/cli.js \</text>
+    <text x="32" y="106" class="mono command">examples/mock-driver/scenarios/pass.json --driver=mock</text>
+
+    <text x="24" y="150" class="mono info">▶ Scenario: demo-mock-pass</text>
+    <text x="24" y="176" class="mono info">▶ Driver: mock (local)</text>
+    <text x="24" y="202" class="mono info">▶ Verdict: pass</text>
+    <text x="24" y="240" class="mono ok">✓ CI-safe: nothing blocking</text>
+    <text x="24" y="268" class="mono dim">exit code 0</text>
+  </g>
+
+  <g transform="translate(622,150)">
+    <rect width="530" height="300" rx="14" class="panel"/>
+    <rect width="530" height="44" rx="14" class="chrome"/>
+    <circle cx="24" cy="22" r="5" fill="#E5484D"/>
+    <circle cx="42" cy="22" r="5" fill="#f59e0b"/>
+    <circle cx="60" cy="22" r="5" fill="#2FBF71"/>
+    <text x="80" y="27" class="mono label">block → verdict: block</text>
+
+    <text x="24" y="82" class="mono command">$ npx node packages/runner/cli.js \</text>
+    <text x="32" y="106" class="mono command">examples/mock-driver/scenarios/block.json --driver=mock</text>
+
+    <text x="24" y="150" class="mono info">▶ Scenario: demo-mock-block</text>
+    <text x="24" y="176" class="mono info">▶ Driver: mock (local)</text>
+    <text x="24" y="202" class="mono info">▶ Verdict: block</text>
+    <text x="24" y="238" class="mono bad">✗ [block] expected height=48 in mock-out/composer-state.txt</text>
+    <text x="24" y="268" class="mono dim">exit code 1</text>
+  </g>
+
+  <g transform="translate(48,486)">
+    <rect width="1104" height="138" rx="14" fill="#0f172a" stroke="#1e293b"/>
+    <text x="28" y="38" class="mono label">What comes out</text>
+    <text x="28" y="70" class="mono info">verdict (pass / warn / block)</text>
+    <text x="28" y="98" class="mono info">machine-readable report</text>
+    <text x="28" y="126" class="mono dim">exit 0 / 1 / 2</text>
+
+    <text x="400" y="70" class="mono info">OpenTelemetry-flavored trace</text>
+    <text x="400" y="98" class="mono info">normalized + redacted evidence</text>
+    <text x="400" y="126" class="mono dim">fail-closed</text>
+
+    <text x="790" y="70" class="mono info">tamper-evident evidence bundle</text>
+    <text x="790" y="98" class="mono info">SHA-256 integrity</text>
+    <text x="790" y="126" class="mono dim">agent-agnostic</text>
+  </g>
+</svg>
