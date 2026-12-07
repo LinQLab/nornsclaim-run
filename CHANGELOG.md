@@ -3,6 +3,14 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [1.1.0] - 2026-12-07 — npm 首发 + GitHub Action + 演示资产
+
+- **feat(发布)**：包以 `nornsclaim-run@1.1.0` 首发 npm（unscoped，registry.npmjs.org）；`files` 白名单收窄到 31 个文件（74.5 KB，`npm pack --dry-run` 实测）：`packages/`、`examples/mock-driver`、`examples/otel-hello`、logo、`action.yml`、README/CHANGELOG/LICENSE；根 `package.json` 新增 `bin: nornsclaim-run` → `packages/runner/cli.js`（cli.js 补 shebang），`npx nornsclaim-run <scenario> --driver=mock` 一条命令可用
+- **fix(cli)**：场景路径解析从「仅包根」改为「cwd 优先、包根回退」——外部用户在自己项目里跑自己的 `scenarios/foo.json` 按直觉工作，npx 自带 examples 与仓库狗粮场景行为不变；裸包解压 + `npm install` + 异地 cwd 实跑三方验证（自有场景 pass rc=0 / 包内示例 block rc=1）
+- **feat(CI)**：新增 `action.yml`（marketplace composite action，npx 执行、block 以非零 exit 让 job 失败）+ `.github/workflows/gate.yml` 自举门禁：push/PR 时 pass 场景必须绿、regression-replay job 断言 block 场景仍被拦（门禁失灵即 CI 红）
+- **assets**：README 嵌入真实 CLI 输出动画 `assets/demo/demo-terminal.gif`（71 帧 / 6.4s / 1.0 MB，Canvas+gifenc 逐帧生成，关键帧复检无裁切）与架构图 `assets/demo/architecture.svg`（正交连线技术绘图风，实渲染核对通过）；移除被 GIF 取代的静态 demo-terminal.svg；logo/演示图改绝对 URL（npm 页面相对路径不渲染）
+- **验证**：fresh 删除 `mock-out/` 后实跑 pass rc=0 / block rc=1；`npm test` 16 用例 + airmark 全绿
+
 ## [1.0.2] - 2026-12-03 — 项目重命名：nornpass → nornsclaim-run
 
 - **chore（重命名）**：项目总名 `nornpass` → `nornsclaim-run`（`norns` + `gate` + `-engine`），包名 `nornpass` → `nornsclaim-run`，`@nornpass/runner` → `@nornsclaim/runner`，bin `nornpass` → `nornsclaim`，scope `@nornpass/*` → `@nornsclaim/*`

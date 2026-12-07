@@ -1,26 +1,20 @@
 # nornsclaim-run（诺伦之门引擎）
 
 <p align="center">
-  <img src="assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
 </p>
 
 <p align="center">
-  <img src="assets/demo/demo-terminal.svg" alt="nornsclaim-run 演示：mock driver 的 pass 与 block 判定" width="760">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/demo/demo-terminal.gif" alt="nornsclaim-run 演示：mock driver 的 pass 与 block 判定" width="760">
 </p>
 
 ## 拦住 AI coding agent 的“静默回归”
 
 `nornsclaim-run` 把任务写成场景，通过 driver 适配器对**任何** agent 跑一遍，再用硬断言检查证据。产出 `pass` / `warn` / `block` 判定、机器可读报告、OpenTelemetry 风格的 trace，以及需要外部举证时的防篡改证据包。
 
-```
-scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ RunResult 证据
-                                                          │
-                        nornfire 断言 ◀────────────────────┘
-                             │
-                        watchship 门禁 ──▶ 判定 ──▶ 报告 + trace + 证据包
-                                                 │
-                                            退出码 0 / 1 / 2
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/demo/architecture.svg" alt="nornsclaim-run 架构：输入、driver 契约、runner、断言、判定车道、产出物" width="860">
+</p>
 
 ### nornsclaim-run 不是什么
 
@@ -42,7 +36,7 @@ scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ Run
 
 | 包 | 职责 |
 |---|---|
-| `packages/runner` | 主执行器：加载场景、分发 driver、落盘报告/trace/证据包。CLI 入口 `nornsclaim` |
+| `packages/runner` | 主执行器：加载场景、分发 driver、落盘报告/trace/证据包。CLI 入口 `nornsclaim` / `nornsclaim-run`（npm bin），场景路径按 cwd 优先、包根回退解析 |
 | `packages/nornfire` | 断言引擎：终态断言执行，保留 blocker 语义 |
 | `packages/watchship` | 门禁编排：`pass^k` 抗抖、blocker 一票否决、分数滑落检测、flaky 档位 |
 | `packages/recorder` | 最小埋点 SDK：`startRun`/`recordToolCall`/`recordApproval`/`endRun` → trace JSON（原生 OTel span） |
@@ -60,7 +54,7 @@ scenario ──▶ driver（mock | cli | mistcode | 你自己的）──▶ Run
 git clone https://github.com/LinQLab/nornsclaim-run.git
 cd nornsclaim-run
 npm install
-npm test        # 7 个测试套件全绿
+npm test        # 8 个测试套件全绿
 ```
 
 用 mock driver 跑最小全链路切片（只验证链路，无 agent 语义）：
@@ -72,6 +66,27 @@ node packages/runner/cli.js examples/mock-driver/scenarios/pass.json --driver=mo
 # block — 产物违反契约 → 判定 block，退出码 1
 node packages/runner/cli.js examples/mock-driver/scenarios/block.json --driver=mock
 ```
+
+也可以不克隆，直接跑发布包——自带演示在任何目录都能工作（场景路径按 cwd
+优先、包根回退解析）：
+
+```bash
+npx nornsclaim-run examples/mock-driver/scenarios/pass.json --driver=mock
+```
+
+## 在 CI 里用
+
+```yaml
+- uses: LinQLab/nornsclaim-run@v1.1.0
+  with:
+    scenario: examples/mock-driver/scenarios/pass.json
+    driver: mock
+```
+
+`block` 判定以非零退出码让 job 失败——门禁是合并策略，不是又一颗可以忽略的
+绿灯。action 通过 `npx` 跑发布包（无需安装步骤），在任何 GitHub 托管 runner
+上可用。输入项：`scenario`、`driver`（默认 `mock`）、`cmd`（cli driver 用）、
+`version`、`working-directory`。
 
 OTel 底座实跑（trace 脊椎基线）：
 
@@ -126,7 +141,7 @@ node packages/runner/cli.js scenarios/foo.json --bundle-out=evidence/foo.json
 
 ## 版本双轴
 
-- **软件版本**：semver，当前发布版 `v1.0.1`。
+- **软件版本**：semver，当前发布版 `v1.1.0`。
 - **schema 版本**：report / trace / evidence `0.1.0`，scenario / driver `0.1`，
   v1 冻结——升版会破坏已落盘的证据包与消费端硬编码。schema 变更必须升版本 +
   记 CHANGELOG + 双边回归，铁律见 [AGENTS.md](docs/AGENTS.md)。

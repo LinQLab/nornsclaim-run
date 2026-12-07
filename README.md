@@ -3,28 +3,23 @@
 [![npm version](https://img.shields.io/npm/v/nornsclaim-run.svg?style=flat-square)](https://www.npmjs.com/package/nornsclaim-run)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-green.svg?style=flat-square)](https://nodejs.org)
+[![gate](https://github.com/LinQLab/nornsclaim-run/actions/workflows/gate.yml/badge.svg)](https://github.com/LinQLab/nornsclaim-run/actions/workflows/gate.yml)
 
 <p align="center">
-  <img src="assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/logo/nornsclaim-lockup-dark.svg" alt="nornsclaim-run" width="360">
 </p>
 
 <p align="center">
-  <img src="assets/demo/demo-terminal.svg" alt="nornsclaim-run demo: mock driver pass and block verdicts" width="760">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/demo/demo-terminal.gif" alt="nornsclaim-run demo: mock driver pass and block verdicts" width="760">
 </p>
 
 ## Stop AI coding agents from shipping silent regressions
 
 `nornsclaim-run` turns a task into a scenario, runs it against **any** agent through a driver adapter, and gates the evidence with hard assertions. You get a `pass`, `warn`, or `block` verdict, a machine-readable report, an OpenTelemetry-flavored trace, and—when you need external proof—a tamper-evident evidence bundle.
 
-```
-scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult evidence
-                                                     │
-                                      nornfire assertions ◀────────────┘
-                                                    │
-                                      watchship gate ──▶ verdict ──▶ report + trace + bundle
-                                                                          │
-                                                            exit code 0 / 1 / 2
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LinQLab/nornsclaim-run/main/assets/demo/architecture.svg" alt="nornsclaim-run architecture: inputs, driver contract, runner, assertions, verdict lanes, emitted artifacts" width="860">
+</p>
 
 ## Who it is for
 
@@ -53,7 +48,7 @@ scenario ──▶ driver (mock | cli | mistcode | yours) ──▶ RunResult ev
 
 | Package | Role |
 |---|---|
-| `packages/runner` | The runner. CLI entry `nornsclaim`. |
+| `packages/runner` | The runner. CLI entries `nornsclaim` / `nornsclaim-run` (npm bin); scenario paths resolve from your cwd first, then the package root. |
 | `packages/nornfire` | Assertion engine — final-state assertions, blocker semantics. |
 | `packages/watchship` | Gate orchestration — `pass^k`, one-vote veto, regression detection. |
 | `packages/recorder` | Instrumentation SDK — OpenTelemetry-flavored trace JSON. |
@@ -70,7 +65,7 @@ Requires Node.js >= 18.
 git clone https://github.com/LinQLab/nornsclaim-run.git
 cd nornsclaim-run
 npm install
-npm test        # 7 test suites, all green
+npm test        # 8 test suites, all green
 ```
 
 Run the smallest end-to-end slice with the mock driver:
@@ -82,6 +77,27 @@ node packages/runner/cli.js examples/mock-driver/scenarios/pass.json --driver=mo
 # block → verdict block, exit 1
 node packages/runner/cli.js examples/mock-driver/scenarios/block.json --driver=mock
 ```
+
+Or run the published package without cloning — the bundled demo works from any
+directory (scenario paths resolve from your cwd first, then the package root):
+
+```bash
+npx nornsclaim-run examples/mock-driver/scenarios/pass.json --driver=mock
+```
+
+## Use it in CI
+
+```yaml
+- uses: LinQLab/nornsclaim-run@v1.1.0
+  with:
+    scenario: examples/mock-driver/scenarios/pass.json
+    driver: mock
+```
+
+A `block` verdict exits non-zero and fails the job — the gate is the merge policy,
+not another green check to ignore. The action runs the published npm package via
+`npx` (no install step) and works on any GitHub-hosted runner. Inputs: `scenario`,
+`driver` (default `mock`), `cmd` (for the cli driver), `version`, `working-directory`.
 
 ## Run your own agent
 
@@ -118,7 +134,7 @@ Full schema: [`docs/INTERFACE.md §7`](docs/INTERFACE.md).
 
 Two independent axes:
 
-- **Software version** — semver, latest release `v1.0.1`.
+- **Software version** — semver, latest release `v1.1.0`.
 - **Schema versions** — report/trace/evidence `0.1.0`, scenario/driver `0.1`.
   Frozen for v1; changes require a version bump + CHANGELOG + dual-sided regression.
 
