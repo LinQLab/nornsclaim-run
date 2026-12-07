@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="Consolas, 'Cascadia Mono', 'Liberation Mono', monospace">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .panel { fill: #10161d; stroke: #223041; stroke-width: 1; }
+      .zone { fill: none; stroke: #3d5a73; stroke-width: 1; stroke-dasharray: 6 4; }
+      .box { fill: #14202b; stroke: #2d4258; stroke-width: 1; }
+      .core { fill: #12202c; stroke: #2dd4bf; stroke-width: 1.25; }
+      .title { fill: #e6edf3; font-size: 15px; font-weight: 600; }
+      .sub { fill: #8b98a5; font-size: 10.5px; }
+      .cap { fill: #8b98a5; font-size: 11px; letter-spacing: 2px; }
+      .mono { fill: #e6edf3; font-size: 11px; }
+      .wire { stroke: #3d5a73; stroke-width: 1.25; fill: none; }
+      .wireD { stroke: #3d5a73; stroke-width: 1; fill: none; stroke-dasharray: 5 4; }
+      .wireLoop { stroke: #fbbf24; stroke-size: 1; stroke-width: 1; fill: none; stroke-dasharray: 5 4; }
+      .loopLabel { fill: #fbbf24; font-size: 10.5px; }
+      .green { stroke: #2FBF71; fill: none; stroke-width: 1.25; }
+      .greenT { fill: #2FBF71; font-size: 13px; font-weight: 600; }
+      .amber { stroke: #fbbf24; fill: none; stroke-width: 1.25; }
+      .amberT { fill: #fbbf24; font-size: 13px; font-weight: 600; }
+      .red { stroke: #E5484D; fill: none; stroke-width: 1.25; }
+      .redT { fill: #E5484D; font-size: 13px; font-weight: 600; }
+      .laneSub { fill: #8b98a5; font-size: 10.5px; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="660" rx="10"/>
+  <text class="title" x="40" y="52">one run, end to end</text>
+  <text class="sub" x="40" y="72">scenario in — gate verdict, report, trace and evidence out — the agent stays swappable</text>
+
+  <!-- inputs -->
+  <text class="cap" x="40" y="150">INPUTS</text>
+  <rect class="box" x="40" y="170" width="170" height="54" rx="3"/>
+  <text class="mono" x="56" y="193" font-weight="600">task</text>
+  <text class="sub" x="56" y="211">instruction + workspace</text>
+  <rect class="box" x="40" y="300" width="170" height="54" rx="3"/>
+  <text class="mono" x="56" y="323" font-weight="600">scenario.json</text>
+  <text class="sub" x="56" y="341">steps + finalState</text>
+
+  <!-- driver contract zone -->
+  <rect class="zone" x="268" y="140" width="200" height="270" rx="4"/>
+  <text class="cap" x="288" y="162">DRIVER CONTRACT</text>
+  <text class="mono" x="288" y="180">run(task, scenario) → RunResult</text>
+  <rect class="box" x="288" y="196" width="160" height="46" rx="3"/>
+  <text class="mono" x="304" y="215">mock</text>
+  <text class="sub" x="304" y="231">scripted agent — link check</text>
+  <rect class="box" x="288" y="256" width="160" height="46" rx="3"/>
+  <text class="mono" x="304" y="275">cli</text>
+  <text class="sub" x="304" y="291">black-box: any executable</text>
+  <rect class="box" x="288" y="316" width="160" height="46" rx="3"/>
+  <text class="mono" x="304" y="335">mistcode</text>
+  <text class="sub" x="304" y="351">real SSE trace — dogfooded</text>
+
+  <!-- runner -->
+  <rect class="core" x="520" y="196" width="180" height="134" rx="3"/>
+  <text class="title" x="540" y="226">runner</text>
+  <text class="sub" x="540" y="248">watchship — rounds + veto</text>
+  <text class="sub" x="540" y="268">trace spine:</text>
+  <text class="sub" x="540" y="288">glossbook → recorder</text>
+  <text class="sub" x="540" y="306">→ normalizer</text>
+
+  <!-- nornfire -->
+  <rect class="core" x="752" y="196" width="170" height="134" rx="3"/>
+  <text class="title" x="772" y="226">nornfire</text>
+  <text class="sub" x="772" y="248">contract assertions</text>
+  <text class="sub" x="772" y="268">file-content · behavior</text>
+  <text class="sub" x="772" y="288">blocker = one-vote veto</text>
+
+  <!-- verdict lanes -->
+  <text class="cap" x="980" y="150">VERDICT</text>
+  <rect class="green" x="980" y="168" width="180" height="48" rx="3"/>
+  <text class="greenT" x="996" y="190">verdict: pass</text>
+  <text class="laneSub" x="996" y="208">exit 0 · merge allowed</text>
+  <rect class="amber" x="980" y="230" width="180" height="48" rx="3"/>
+  <text class="amberT" x="996" y="252">verdict: warn</text>
+  <text class="laneSub" x="996" y="270">exit 0 · findings logged</text>
+  <rect class="red" x="980" y="292" width="180" height="48" rx="3"/>
+  <text class="redT" x="996" y="314">verdict: block</text>
+  <text class="laneSub" x="996" y="332">exit 1 · job fails</text>
+
+  <!-- wires -->
+  <polyline class="wire" points="210,197 240,197 240,219 266,219"/>
+  <polygon points="274,219 266,214.5 266,223.5" fill="#3d5a73"/>
+  <polyline class="wire" points="210,327 240,327 240,295 266,295"/>
+  <polygon points="274,295 266,290.5 266,299.5" fill="#3d5a73"/>
+  <polyline class="wire" points="448,219 468,219"/>
+  <polyline class="wire" points="448,279 468,279"/>
+  <polyline class="wire" points="448,339 468,339"/>
+  <polyline class="wire" points="468,255 520,255"/>
+  <polygon points="528,255 520,250.5 520,259.5" fill="#3d5a73"/>
+  <polyline class="wire" points="700,263 752,263"/>
+  <polygon points="760,263 752,258.5 752,267.5" fill="#3d5a73"/>
+  <polyline class="wire" points="922,240 944,240 944,192 974,192"/>
+  <polygon points="982,192 974,187.5 974,196.5" fill="#3d5a73"/>
+  <polyline class="wire" points="922,263 974,263"/>
+  <polygon points="982,263 974,258.5 974,267.5" fill="#3d5a73"/>
+  <polyline class="wire" points="922,286 956,286 956,316 974,316"/>
+  <polygon points="982,316 974,311.5 974,320.5" fill="#3d5a73"/>
+
+  <!-- rounds feedback loop -->
+  <polyline class="wireLoop" points="610,330 610,372 368,372 368,404"/>
+  <polygon points="368,412 363.5,403 372.5,403" fill="#fbbf24"/>
+  <text class="loopLabel" x="400" y="366">rounds · retryK · flakyK · passK</text>
+
+  <!-- artifacts -->
+  <text class="cap" x="268" y="452">WHAT A RUN EMITS</text>
+  <rect class="panel" x="268" y="470" width="276" height="90" rx="4"/>
+  <text class="mono" x="288" y="498" font-weight="600">report</text>
+  <text class="sub" x="288" y="518">machine-readable JSON</text>
+  <text class="sub" x="288" y="536">schema 0.1.0 · findings + stats</text>
+  <rect class="panel" x="560" y="470" width="276" height="90" rx="4"/>
+  <text class="mono" x="580" y="498" font-weight="600">trace</text>
+  <text class="sub" x="580" y="518">OTel-flavored spans</text>
+  <text class="sub" x="580" y="536">normalized + redactable</text>
+  <rect class="panel" x="852" y="470" width="276" height="90" rx="4"/>
+  <text class="mono" x="872" y="498" font-weight="600">evidence bundle</text>
+  <text class="sub" x="872" y="518">report + redacted trace + profile</text>
+  <text class="sub" x="872" y="536">SHA-256 · first-error · tamper-evident</text>
+  <polyline class="wireD" points="610,330 610,430 406,430 406,464"/>
+  <polygon points="406,472 401.5,464 410.5,464" fill="#3d5a73"/>
+  <polyline class="wireD" points="698,430 698,464"/>
+  <polygon points="698,472 693.5,464 702.5,464" fill="#3d5a73"/>
+  <polyline class="wireD" points="990,430 990,464"/>
+  <polygon points="990,472 985.5,464 994.5,464" fill="#3d5a73"/>
+
+  <!-- fail-closed note -->
+  <text class="sub" x="40" y="620">fail-closed: unknown driver or runtime mismatch → exit 2 — the run never silently "passes"</text>
+</svg>
