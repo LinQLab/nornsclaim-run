@@ -1,0 +1,28 @@
+name: Publish to npm
+
+# 可信发布（Trusted Publishing）：GitHub Actions OIDC → npm，零令牌、零验证码
+# 前置条件（一次性，人工）：
+#   1. npmjs.com → nornsclaim-run 包 → Settings → Trusted Publisher 已绑定：
+#      GitHub / LinQLab / nornsclaim-run / workflow filename: publish.yml
+#   2. 仓库须为 public（OIDC 交换要求）
+# 触发：发布 GitHub Release（自动带 tag）或手动 dispatch
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # 关键：OIDC 临时凭据
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test
+      - run: npm publish --provenance --access public
