@@ -3,13 +3,15 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
-## [1.1.1] - 2026-12-07 — 修正 logo 旧名（nornsgate-engine → nornsclaim-run）
+## [1.1.1] - 2026-12-07 — 修正 logo 旧名（nornsgate-engine → nornsclaim-run）+ npm 首发落地
 
 - **fix(assets)**：`nornsclaim-lockup-dark/light.svg` 字标拼的是重命名中间态旧名 `nornsgate-engine`（字母已转曲成路径，文本检索不到，只有渲染才现形）——README 首屏 logo 因此显示错误项目名。已重写字标为 `nornsclaim-run`，闸门图形组件原样保留；字标从转曲路径改为 `<text>`（Arial Bold，与 social preview 一致）。如需恢复零字体依赖，应拿官方字库重新转曲——或直接采用用户的官方 logo 资产
 - **fix(docs)**：README（双语）logo 从 `lockup-dark`（浅色字）切到 `lockup-light`（深青字）——GitHub 默认浅色底下 dark 变体几乎不可见
 - **chore(assets)**：`assets/logo/README.md` 文件表移除不存在的条目（symbol-* / favicon-16 / lockup-block / preview-*.png），只列真实文件；更新用法说明
 - **原因**：第 1 批把 logo 放上 README 前只看了路径没渲染内容。已立规：所有图片资产进 README 前必须实渲染复检
 - **验证**：两个 lockup 渲染 PNG 复检（字名/对齐/无裁切）；`npm pack --dry-run` 31 文件不变；`npm test` 16 用例 + airmark 全绿
+- **npm 首发实况**：1.1.1 为实际首个线上发布版本（1.1.0 做了全部发布准备但未曾发布）；2026-12-07 20:30 由 Windows Hello 安全密钥经 CLI 浏览器授权流发布，31 文件 / 74.1 kB / MIT / `bin: nornsclaim-run`；异地空目录 `npx nornsclaim-run@1.1.1` 实跑 pass rc=0 / block rc=1 验证通过
+- **后续（可信发布）**：`.github/workflows/publish.yml`（GitHub Actions OIDC，零令牌零验证码，release 触发）已就位；待 npm 包设置绑定 Trusted Publisher（GitHub / LinQLab/nornsclaim-run / publish.yml）后，以后发版仅需打 release tag
 
 ## [1.1.0] - 2026-12-07 — npm 首发 + GitHub Action + 演示资产
 
