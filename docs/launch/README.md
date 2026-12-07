@@ -8,6 +8,7 @@
 | `show-hn.md` | Hacker News (Show HN) | 首发帖 |
 | `reddit.md` | Reddit (r/programming 等) | 讨论型首发帖 |
 | `v2ex.md` | V2EX（分享创造） | 中文首发短帖 |
+| `submissions.md` | Console / Node Weekly / LibHunt / DevHunt / daily.dev | 渠道投递稿（即贴即用 pitch + 择时节奏） |
 
 共同叙事主线：**agent 永远 exit 0，"跑完了"不等于"改对了"** → 门禁判断的是产物，不是退出码。
 所有演示数据来自仓库真实运行（`examples/mock-driver` 的 pass / block 场景）。
