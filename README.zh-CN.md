@@ -146,15 +146,15 @@ node packages/runner/cli.js scenarios/foo.json --bundle-out=evidence/foo.json
   v1 冻结——升版会破坏已落盘的证据包与消费端硬编码。schema 变更必须升版本 +
   记 CHANGELOG + 双边回归，铁律见 [AGENTS.md](docs/AGENTS.md)。
 
-## v1.0.x 明确不包含
+## 明确不包含
 
 诚实的范围边界（见 [INTERFACE.md §6](docs/INTERFACE.md)）：
 
-- 不收 `full` 档场景，v1 只收 smoke。
+- 默认 CI 只跑 smoke；`full` 档场景自 D-008 起允许新增（首批 generic-cli 域 2 条已入库），仅走显式入口，不进默认 CI。
 - mistcode driver 声明 `missing: ["spans"]`——SDK 原生 span 转贮未实现，
   缺口如实声明，不假装没有。
 - 不做 trace 查询/聚合/可视化/看板。
-- 目前在 Windows 上开发验证，macOS/Linux 尚未实测。
+- 三平台 CI 门禁（ubuntu/windows/macos）已常态化全绿。
 
 ## 文档
 

@@ -138,14 +138,14 @@ Two independent axes:
 - **Schema versions** — report/trace/evidence `0.1.0`, scenario/driver `0.1`.
   Frozen for v1; changes require a version bump + CHANGELOG + dual-sided regression.
 
-## v1.0.x known limits
+## Known limits
 
 (honest scope)
 
-- Smoke-tier scenarios only (`full` tier not yet).
+- Default CI runs the smoke tier; `full`-tier scenarios are allowed since D-008 (first vertical lives in the `generic-cli` domain) and run via explicit entry points only.
 - MistCode driver declares `missing: ["spans"]` — SDK-native span dump not yet implemented.
 - No trace query / aggregation / visualization / dashboards.
-- Verified on Windows; macOS/Linux not yet exercised.
+- CI gate runs on all three platforms (ubuntu / windows / macos) since the D-008 matrix.
 
 ## Documentation
 

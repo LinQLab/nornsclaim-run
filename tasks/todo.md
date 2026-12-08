@@ -5,11 +5,11 @@
 **Description:** 记录 D-008，明确 full tier、离线 HTML 和单次发布策略；确认 UI 不需要 schema 变更。
 
 **Acceptance criteria:**
-- [ ] D-008 与旧“v1 不收 full / 不可视化”规则的边界写清楚。
-- [ ] plan/todo 记录工作包、依赖与验收门禁。
-- [ ] 基线 `npm test` 全绿。
+- [x] D-008 与旧“v1 不收 full / 不可视化”规则的边界写清楚。
+- [x] plan/todo 记录工作包、依赖与验收门禁。
+- [x] 基线 `npm test` 全绿。
 
-**Verification:** 文档检查；基线测试已执行。
+**Verification:** 文档检查；基线测试已执行。（完成：commit 497d197）
 
 **Dependencies:** None
 
@@ -22,11 +22,11 @@
 **Description:** gate.yml 改为 Windows/macOS/Linux 矩阵，完整跑 `npm test`，并保留 pass 必须成功、block 必须被捕获两条真实场景。
 
 **Acceptance criteria:**
-- [ ] 三个 OS 均执行完整测试与 mock 场景。
-- [ ] block 场景未失败时 CI 明确失败，不能靠 continue-on-error 放水。
-- [ ] 远端集成分支实际 CI 全绿。
+- [x] 三个 OS 均执行完整测试与 mock 场景。
+- [x] block 场景未失败时 CI 明确失败，不能靠 continue-on-error 放水。
+- [x] 远端集成分支实际 CI 全绿。
 
-**Verification:** YAML 解析；本地场景实跑；GitHub Actions 三平台运行记录。
+**Verification:** YAML 解析；本地场景实跑；GitHub Actions 三平台运行记录。（完成：commit d34ba53，PR #1 三平台全绿）
 
 **Dependencies:** Task 1
 
@@ -39,11 +39,11 @@
 **Description:** 选择一条真实 CLI/mock 执行链，增加 full priority 场景、断言与 manifest 登记，提供明确手动入口。
 
 **Acceptance criteria:**
-- [ ] full 场景真实执行可复现，pass/block 均有证据。
-- [ ] smoke 默认 CI 不被拖慢或改变语义。
-- [ ] 不修改现有 schema 标识。
+- [x] full 场景真实执行可复现，pass/block 均有证据。
+- [x] smoke 默认 CI 不被拖慢或改变语义。
+- [x] 不修改现有 schema 标识。
 
-**Verification:** 场景命令实跑；完整 `npm test`；三平台 CI。
+**Verification:** 场景命令实跑；完整 `npm test`；三平台 CI。（完成：commit 7bbfedd，generic-cli 域 2 条，RED/GREEN 实证，run 48129944526 全绿）
 
 **Dependencies:** Task 2
 

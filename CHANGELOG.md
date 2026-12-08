@@ -3,6 +3,15 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [Unreleased] — D-008 统一更新：三平台门禁 + full tier 落地（单次发布，版本号待发版时抬）
+
+- **docs(scope)**：D-008 决策落盘——统一功能更新边界：`full` 档场景自本决策起允许新增（supersede "v1 只收 smoke"）；可视化收窄为离线只读单文件 HTML（无服务、无数据库、无示例数据）；本批更新完成后**单次发布**（建议 1.3.0，无 schema breaking），开发期只做原子提交与 CI 验证、不发版
+- **ci(gate)**：`gate.yml` 从单平台改为三平台矩阵（ubuntu/windows/macos，fail-fast: false）——完整 `npm test`（8 套件）+ mock pass 场景必须绿 + mock block 场景必须被拦（断言显式 POSIX shell，block 没被拦时 CI 明确红，不靠 continue-on-error 放水）
+- **feat(scenarios)**：首个 full tier 垂直场景落地（`generic-cli` 新域，锚定开源通用 agent 失败模式）——`multistep-agent.js` 三步真实数据依赖执行链（写 report → 真实读取派生 manifest → 交叉校验）；`skip-manifest` 变体跳步仍 exit 0，锚定「多步任务部分完成却进程成功」的静默跳步失败模式（smoke 只覆盖完全没产出）。两条场景：full-pass（3 blocker 断言，pass exit 0）/ full-silent-skip（report 断言有意放行、唯 manifest 缺失被 blocker 拦下，block exit 1，finding 定位到产物路径）
+- **feat(entries)**：`npm run scenario:full` / `scenario:full:block` 显式入口（不进默认 CI，符合 D-008）；npm 包 `files` 纳入 `examples/cli-driver`（npx 用户可跑全部 cli 演示场景）
+- **chore(repo)**：`.gitignore` 从空补齐（node_modules、mock-out、cli-driver ws 生成物；.gitkeep 占位保留跟踪）；README 双语 known-limits 同步（full tier 口径 + 三平台 CI 实况）；场景库登记 8 条（smoke 6 + full 2）
+- **验证**：两模式手跑 + RED/GREEN 实证（block 场景 agent exit 0 仍被拦，finding 精确定位）；8 套件全绿；preflight 0 BLOCK；PR 三平台 CI 全绿（run 48129944526，commit 7bbfedd）
+
 ## [1.2.0] - 2026-12-08 — 发布链路切至 GitHub Actions OIDC 可信发布
 
 - **feat(ci)**：`npm publish` 从「本机令牌 + 人工 OTP」切换为 Trusted Publishing——GitHub Actions OIDC 换 npm 临时凭据，零令牌、零验证码；provenance 签名保留（npm 包页可见来源徽章）
