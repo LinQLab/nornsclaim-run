@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Nornsclaim-run E2E Gate Runner v0.4 — driver 注册表 + Trace 脊椎 + 证据包（D-004/D-005/M5）
 // 用法: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR]
-//                        [--flakyK=N] [--retryK=N] [--passK=N]
+//                        [--flakyK=N] [--retryK=N] [--passK=N] [--html-out=<file>]
 //
 // 链路: eddastone 场景 → driver 执行（mock / cli / 未来 http、mistcode）→
 //       nornfire 硬断言（driver.resolveAssertions 解析断言语路径）→
@@ -24,6 +24,8 @@ const { getDriver, ensureCliDriver, ensureMistcodeDriver } = await import('./dri
 const normalizer = require('../normalizer');
 // M5：airmark（CJS）——证据包出口；断言 span 装配 + 可分享包（INTERFACE §7）
 const airmark = require('../airmark');
+// D-008：logbook（CJS）——离线单文件 HTML 报告（只读，只消费现有 report 字段）
+const logbook = require('../logbook');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -43,7 +45,7 @@ for (const a of args) {
 }
 
 if (!scenarioPath) {
-  console.error('Usage: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR] [--flakyK=N] [--retryK=N] [--passK=N]');
+  console.error('Usage: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR] [--flakyK=N] [--retryK=N] [--passK=N] [--html-out=<file>]');
   process.exit(2);
 }
 
@@ -214,6 +216,14 @@ if (final.report) {
     ...driverEvidence,
     task: { instruction, workspace }
   };
+  // 场景元数据挂 meta（与 driver/trace 同构，meta 是可扩展区，schemaVersion 不动）——
+  // logbook 报告的「哪个场景」数据源；report.json 单独消费时也有完整上下文
+  final.report.meta.scenario = {
+    id: scenario.id,
+    domain: scenario.domain,
+    priority: scenario.priority,
+    source: scenario.source
+  };
 }
 
 // M5 T5.1：nornfire 的判定结果装配成 app.assertion span（D-005 待办落地）。
@@ -275,6 +285,21 @@ if (final.report && flags['bundle-out']) {
   } catch (e) {
     console.log(`▶ Evidence bundle refused: ${e.code || 'BUILD_FAILED'} — ${String(e.message).slice(0, 200)}`);
     bundleInfo = { path: null, error: e.code || 'BUILD_FAILED' };
+  }
+}
+
+// D-008：HTML 报告出口（--html-out=<file>）。与 bundle-out 同构——渲染失败
+// 如实打印但不改门禁 verdict；产物是离线只读单文件 HTML（零外链、零脚本）。
+let htmlInfo = null;
+if (final.report && typeof flags['html-out'] === 'string' && flags['html-out']) {
+  try {
+    const htmlFile = path.resolve(flags['html-out']);
+    logbook.writeReportHtml(final.report, htmlFile);
+    htmlInfo = { path: htmlFile };
+    console.log(`▶ HTML report: ${htmlFile} (offline single-file, D-008)`);
+  } catch (e) {
+    console.log(`▶ HTML report failed: ${String(e.message).slice(0, 200)}`);
+    htmlInfo = { path: null, error: 'RENDER_FAILED' };
   }
 }
 

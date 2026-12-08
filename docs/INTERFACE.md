@@ -85,6 +85,23 @@ have landed - check driver evidence）」与「Assertion failed: expected X in p
 }
 ```
 
+### 2.3 ScenarioMeta（`meta.scenario`，D-008）
+
+runner 在报告组装时挂载场景元数据（与 `meta.driver`/`meta.trace` 同构，meta 是可扩展区，
+`schemaVersion` 不动）——报告消费方（logbook / 人工审阅）据此知道「这是哪个场景」：
+
+```jsonc
+"meta": { "scenario": {
+  "id": "scn-cli-multistep-full-silent-skip",
+  "domain": "generic-cli",
+  "priority": "smoke | full",
+  "source": "人读的事故/动机一句话"
+} }
+```
+
+直接消费裸 `report.json` 的工具（无 runner 挂载）会缺此区块——消费方必须空态降级，
+不得假设它存在。
+
 ## 3. verdict / severity 语义（门禁宪法）
 
 - `severity: block` → watchship 一票否决，整体 `block`，不被百分比稀释；block 轮只收 block finding（最纯净权威信号）。
@@ -109,6 +126,11 @@ disabledOps[] / maxRounds`。
 最小公共格式 + 最小 SDK（铁律八护栏）：**不做**查询/聚合/指标看板/LLM 评分（D-008 窄口径：
 仅允许由真实 report/evidence 生成**离线、只读、单文件 HTML** 呈现——无服务器、无数据库、
 无账号、无云端）——换了后端（Langfuse）零改埋点，但不为「另一个 observability 套件」铺路。
+
+D-008 窄口径的实现锚：`packages/logbook`（`renderReportHtml(report) → 单文件 HTML`），
+CLI 出口 `--html-out=<file>`（与 `--bundle-out` 同构：渲染失败如实打印、不改 verdict）。
+硬条款：零外链资源（样式内嵌）、report 内字符串一律 HTML 转义（输入不执行）、
+缺失区块（trace/driver/scenario/findings）空态如实声明、只消费现有字段不改 schema。
 
 ### 5.1 span 模型
 

@@ -9,6 +9,7 @@ v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与�
 - **ci(gate)**：`gate.yml` 从单平台改为三平台矩阵（ubuntu/windows/macos，fail-fast: false）——完整 `npm test`（8 套件）+ mock pass 场景必须绿 + mock block 场景必须被拦（断言显式 POSIX shell，block 没被拦时 CI 明确红，不靠 continue-on-error 放水）
 - **feat(scenarios)**：首个 full tier 垂直场景落地（`generic-cli` 新域，锚定开源通用 agent 失败模式）——`multistep-agent.js` 三步真实数据依赖执行链（写 report → 真实读取派生 manifest → 交叉校验）；`skip-manifest` 变体跳步仍 exit 0，锚定「多步任务部分完成却进程成功」的静默跳步失败模式（smoke 只覆盖完全没产出）。两条场景：full-pass（3 blocker 断言，pass exit 0）/ full-silent-skip（report 断言有意放行、唯 manifest 缺失被 blocker 拦下，block exit 1，finding 定位到产物路径）
 - **feat(entries)**：`npm run scenario:full` / `scenario:full:block` 显式入口（不进默认 CI，符合 D-008）；npm 包 `files` 纳入 `examples/cli-driver`（npx 用户可跑全部 cli 演示场景）
+- **feat(logbook)**：离线单文件 HTML 报告（D-008 窄口径落地，`packages/logbook`）——`--html-out=<file>` 出口与 `--bundle-out` 同构（渲染失败如实打印、不改 verdict）；只消费现有 report 字段（新增 `meta.scenario` 挂载，与 driver/trace 同构，schemaVersion 不动）；硬条款全落实：零外链资源、report 字符串一律 HTML 转义（XSS 用例覆盖）、缺失区块空态如实声明、深浅色自适应（品牌色板）；真实 pass/block 场景产物经无头浏览器实渲染复检（深浅两主题）
 - **chore(repo)**：`.gitignore` 从空补齐（node_modules、mock-out、cli-driver ws 生成物；.gitkeep 占位保留跟踪）；README 双语 known-limits 同步（full tier 口径 + 三平台 CI 实况）；场景库登记 8 条（smoke 6 + full 2）
 - **验证**：两模式手跑 + RED/GREEN 实证（block 场景 agent exit 0 仍被拦，finding 精确定位）；8 套件全绿；preflight 0 BLOCK；PR 三平台 CI 全绿（run 48129944526，commit 7bbfedd）
 

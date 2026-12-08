@@ -76,6 +76,9 @@ node packages/runner/cli.js examples/mock-driver/scenarios/pass.json --driver=mo
 
 # block → verdict block, exit 1
 node packages/runner/cli.js examples/mock-driver/scenarios/block.json --driver=mock
+
+# offline single-file HTML report (D-008: read-only, no network, no script)
+node packages/runner/cli.js examples/mock-driver/scenarios/pass.json --driver=mock --html-out=report.html
 ```
 
 Or run the published package without cloning — the bundled demo works from any
