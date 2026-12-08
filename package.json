@@ -1,6 +1,6 @@
 {
   "name": "nornsclaim-run",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "E2E gate + trace spine for AI coding agents (agent-agnostic). Root manifest for workspace-level shared dependencies.",
   "type": "commonjs",
   "license": "MIT",
