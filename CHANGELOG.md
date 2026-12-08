@@ -3,6 +3,13 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [1.2.0] - 2026-12-08 — 发布链路切至 GitHub Actions OIDC 可信发布
+
+- **feat(ci)**：`npm publish` 从「本机令牌 + 人工 OTP」切换为 Trusted Publishing——GitHub Actions OIDC 换 npm 临时凭据，零令牌、零验证码；provenance 签名保留（npm 包页可见来源徽章）
+- **chore(release)**：版本抬位 1.1.1 → 1.2.0（npm 首发验证通过后的第一个自动化发布版本；语义：新增 CI 发布能力，无行为变更）
+- **背景**：npm 账户 2FA 已启用 Windows Hello 安全密钥；验证器 App（TOTP）注册通道已官方关闭，写操作只剩安全密钥或 OIDC 两条路——OIDC 是唯一无人值守通道
+- **验证**：Actions 工作流全绿（装依赖 → 31 测试 → provenance → publish）；npm 线上版本 1.2.0；npx 异地实跑 pass→0 / block→1
+
 ## [1.1.1] - 2026-12-07 — 修正 logo 旧名（nornsgate-engine → nornsclaim-run）+ npm 首发落地
 
 - **fix(assets)**：`nornsclaim-lockup-dark/light.svg` 字标拼的是重命名中间态旧名 `nornsgate-engine`（字母已转曲成路径，文本检索不到，只有渲染才现形）——README 首屏 logo 因此显示错误项目名。已重写字标为 `nornsclaim-run`，闸门图形组件原样保留；字标从转曲路径改为 `<text>`（Arial Bold，与 social preview 一致）。如需恢复零字体依赖，应拿官方字库重新转曲——或直接采用用户的官方 logo 资产
