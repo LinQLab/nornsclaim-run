@@ -22,6 +22,24 @@ node packages/runner/cli.js examples/cli-driver/scenarios/block-missing.json \
   --driver=cli --cmd="node examples/cli-driver/fake-agent.js"
 ```
 
+## full tier 场景 — 多步执行链（D-008 起新增）
+
+`multistep-agent.js` 是一个真实多步 agent：写报告 → **读取**报告派生 manifest
+→ 交叉校验，步间有真实数据依赖。配套两条 full 档场景（不进默认 CI，显式跑）：
+
+```bash
+# 正向：三步全走，manifest 从实际读取派生 → verdict pass, exit 0
+npm run scenario:full
+
+# 静默跳步：agent 跳过 manifest 派生但 report 照常产出、进程照样 exit 0
+# → 唯 manifest 缺失被 blocker 断言拦下 → verdict block, exit 1
+npm run scenario:full:block
+```
+
+smoke 三条覆盖的是「完全没产出」；这条 full 场景锚定更隐蔽的失败模式——
+**多步任务部分完成却 exit 0**。agent 干了大部分活（report 断言会过），
+只有终态产物断言能拦住它：跑完≠通过，产物说话。
+
 ## 语义要点
 
 - **workspace 隔离**：三个场景各自跑在独立工作区（`ws-*`），断言路径相对

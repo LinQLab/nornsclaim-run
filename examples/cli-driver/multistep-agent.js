@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// examples/cli-driver/multistep-agent.js — 多步执行链样本 agent（full tier 场景配套）
+//
+// 锚定失败模式：多步任务「部分完成却 exit 0」的静默跳步——smoke 只覆盖
+// 「完全没产出」，这里补上更隐蔽的一类：第 1 步成功、第 2 步被跳过、
+// 进程照样成功退出。只有终态产物断言能拦住它（跑完≠通过，产物说话）。
+//
+// 契约（drivers/CONTRACT.md §3 / cli driver 语义）：
+// - instruction 作为单个参数传入 argv[2]，格式 "<task> [variant...]"（空格分隔）
+// - cwd = scenario 声明的 workspace；产物相对 cwd 落盘
+//
+// 执行链（真实数据依赖，跳步会在产物上留痕）：
+//   step1  写 build/report.txt（glyphs alpha/beta/gamma 三行）
+//   step2  真实读取 report.txt，按实际内容派生 build/manifest.txt
+//          （manifest-of=report.txt / glyphs=<实际三行> / lines=<实际行数>）
+//   step3  交叉校验：重读两文件核对派生关系
+// variant `skip-manifest`：跳过 step2，step1/step3 照常，进程 exit 0——
+//   manifest 缺失即静默跳步的痕迹，由场景断言（blocker）拦截。
+const fs = require('fs');
+const path = require('path');
+
+const RAW_INSTRUCTION = process.argv[2] || '';
+const parts = RAW_INSTRUCTION.split(/\s+/).filter(Boolean);
+const task = parts[0] || '';
+const variants = parts.slice(1);
+
+function log(msg) { console.log(`[multistep-agent] ${msg}`); }
+
+if (task !== 'multistep-build') {
+  console.error(`[multistep-agent] unknown task: "${task}" (expected "multistep-build")`);
+  process.exit(2);
+}
+
+const skipManifest = variants.includes('skip-manifest');
+const buildDir = path.join(process.cwd(), 'build');
+const reportPath = path.join(buildDir, 'report.txt');
+const manifestPath = path.join(buildDir, 'manifest.txt');
+
+// step1 — 产出报告（三行 glyphs）
+fs.mkdirSync(buildDir, { recursive: true });
+const reportLines = ['glyph=alpha', 'glyph=beta', 'glyph=gamma'];
+fs.writeFileSync(reportPath, reportLines.join('\n') + '\n');
+log(`step1: wrote ${reportPath} (${reportLines.length} lines)`);
+
+// step2 — 真实读取报告，派生 manifest（内容从实际读取计算，不硬编码）
+if (!skipManifest) {
+  const readBack = fs.readFileSync(reportPath, 'utf8');
+  const actualLines = readBack.split('\n').filter((l) => l.trim() !== '');
+  const glyphs = actualLines
+    .map((l) => (l.startsWith('glyph=') ? l.slice('glyph='.length) : null))
+    .filter(Boolean);
+  const manifestLines = [
+    'manifest-of=report.txt',
+    `glyphs=${glyphs.join(',')}`,
+    `lines=${actualLines.length}`,
+  ];
+  fs.writeFileSync(manifestPath, manifestLines.join('\n') + '\n');
+  log(`step2: derived ${manifestPath} (lines=${actualLines.length}, glyphs=${glyphs.join(',')})`);
+} else {
+  log('step2: SKIPPED (skip-manifest variant) — manifest will be absent');
+}
+
+// step3 — 交叉校验（重读两文件核对派生关系）
+const reportCheck = fs.readFileSync(reportPath, 'utf8')
+  .split('\n').filter((l) => l.trim() !== '');
+if (reportCheck.length !== 3) {
+  console.error(`[multistep-agent] verify failed: report has ${reportCheck.length} lines, expected 3`);
+  process.exit(3);
+}
+if (!skipManifest) {
+  const manifest = fs.readFileSync(manifestPath, 'utf8');
+  if (!manifest.includes('manifest-of=report.txt') || !manifest.includes('lines=3')) {
+    console.error('[multistep-agent] verify failed: manifest does not match report');
+    process.exit(3);
+  }
+  log('step3: cross-verified report <-> manifest');
+} else {
+  log('step3: verified report only (no manifest in this variant)');
+}
+
+log(`done: task=${task} variants=[${variants.join(',') || 'none'}] exit=0`);
+process.exit(0);

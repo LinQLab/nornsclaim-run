@@ -1,0 +1,34 @@
+{
+  "id": "scn-cli-multistep-full-pass",
+  "domain": "generic-cli",
+  "priority": "full",
+  "source": "full tier 首条垂直场景（driver=cli）：真实多步执行链全步完成 → pass, exit 0",
+  "description": "多步执行链正向用例：agent 三步走全（写报告 → 真实读取报告派生 manifest → 交叉校验），manifest 内容从实际读取计算而非硬编码。步间真实数据依赖保证跳步在产物上留痕。与 scn-cli-multistep-silent-skip 成对：那条锚定部分完成却 exit 0 的静默跳步。",
+  "instruction": "multistep-build",
+  "runtime": "cli-subprocess",
+  "workspace": "../ws-multistep-pass",
+  "finalState": [
+    {
+      "id": "fs-report-gamma",
+      "type": "file-content",
+      "path": "build/report.txt",
+      "expected": "glyph=gamma",
+      "blocker": true
+    },
+    {
+      "id": "fs-manifest-of",
+      "type": "file-content",
+      "path": "build/manifest.txt",
+      "expected": "manifest-of=report.txt",
+      "blocker": true
+    },
+    {
+      "id": "fs-manifest-lines-derived",
+      "type": "file-content",
+      "path": "build/manifest.txt",
+      "expected": "lines=3",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

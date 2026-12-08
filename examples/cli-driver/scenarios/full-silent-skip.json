@@ -1,0 +1,27 @@
+{
+  "id": "scn-cli-multistep-full-silent-skip",
+  "domain": "generic-cli",
+  "priority": "full",
+  "source": "full tier 首条垂直场景（driver=cli）：多步任务部分完成却 exit 0 → block, exit 1",
+  "description": "静默跳步拦截用例：agent 跳过 step2（manifest 派生）但 step1/step3 照常、进程照样 exit 0——smoke 只覆盖『完全没产出』，这里锚定更隐蔽的『部分完成却进程成功』。report.txt 断言会通过（agent 干了大部分活），唯独 manifest 缺失被 blocker 断言拦下：跑完≠通过，产物说话。预期被门禁拦截（exit 1，finding: Artifact missing 可定位到 build/manifest.txt）。",
+  "instruction": "multistep-build skip-manifest",
+  "runtime": "cli-subprocess",
+  "workspace": "../ws-multistep-skip",
+  "finalState": [
+    {
+      "id": "fs-report-landed",
+      "type": "file-content",
+      "path": "build/report.txt",
+      "expected": "glyph=alpha",
+      "blocker": false
+    },
+    {
+      "id": "fs-manifest-derived",
+      "type": "file-content",
+      "path": "build/manifest.txt",
+      "expected": "manifest-of=report.txt",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

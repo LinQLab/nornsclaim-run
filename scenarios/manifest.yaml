@@ -7,19 +7,23 @@ updatedAt: "2026-12-01"
 # D-004：现有场景全部 MistCode-derived，统一归 dogfood-mistcode 验收包域——定位是「验收包」
 # 不是架构基座；目录分组（ui-composer/storage/auth）保留为 subdomain。
 # v1 后新增开源通用域（generic-*，服务任何 agent，如 examples/cli-driver 的 driver 演示）。
+# D-008：generic-cli 域自 full tier 起步——锚定开源通用的 agent 失败模式（非 MistCode 事故），
+# 场景与配套 agent 住在 examples/cli-driver/（path 为仓库根相对路径）。
 domains:
-  dogfood-mistcode: MistCode CHANGELOG v0.16.x 验收包（当前唯一域）
+  dogfood-mistcode: MistCode CHANGELOG v0.16.x 验收包（MistCode-derived 场景域）
+  generic-cli: 开源通用 CLI agent 失败模式（examples/cli-driver，服务任何 agent）
 
 subdomains:
   ui-composer: MistCode CHANGELOG v0.16.x UI 契约事故（af4aeb4、陈旧基线）
   storage: MistCode CHANGELOG v0.16.x 数据链路缺陷（数据根收敛、retention 即时失效）
   auth: MistCode CHANGELOG v0.16.x 凭证安全契约（口令锁、报错不可区分）
 
-# v1 范围（铁律八护栏）：只收 smoke；full 档 v2 再议
+# D-008：smoke 仍是默认 CI 档（gate.yml 只跑 smoke）；full 档场景 D-008 起允许新增，
+# 通过显式入口（npm run scenario:full / scenario:full:block）运行，不进默认 CI。
 counts:
   smoke: 6
-  full: 0
-  total: 6
+  full: 2
+  total: 8
 
 scenarios:
   - id: scn-composer-single-line
@@ -70,11 +74,27 @@ scenarios:
     maxRounds: 1
     source: "v0.16.1 retention 窗口缺陷"
 
+  - id: scn-cli-multistep-full-pass
+    path: ../examples/cli-driver/scenarios/full-pass.json
+    priority: full
+    assertions: 3
+    disabledOps: 0
+    maxRounds: 1
+    source: "generic-cli：多步执行链全步完成（真实数据依赖，manifest 从实际读取派生）→ pass"
+
+  - id: scn-cli-multistep-full-silent-skip
+    path: ../examples/cli-driver/scenarios/full-silent-skip.json
+    priority: full
+    assertions: 2
+    disabledOps: 0
+    maxRounds: 1
+    source: "generic-cli：静默跳步——agent 部分完成却 exit 0，唯 manifest 缺失被 blocker 断言拦（预期 block）"
+
 # 未覆盖登记（诚实边界，不凑数）
 notCoveredYet:
   - "5 条契约核验场景断言语已适配真实 MistCode 产物（@mistcode-repo/ 只读锚点，T3.3 2026-12-01 完成）"
   - "secret-lock-regression-replay 是回归回放（agent 在隔离 ws 破坏契约 → 预期 block）；真仓库零改动"
-  - "通用 cli driver 已建成（D-004，examples/cli-driver 三场景实跑），但轨迹采集仍缺失（missing 声明）"
+  - "通用 cli driver 已建成（D-004，examples/cli-driver 场景实跑），但轨迹采集仍缺失（missing 声明）"
   - "轨迹断言（工具序列）需要真 runtime 的 span 数据，mistcode driver 有 toolCalls 但 spans 待 M4 recorder"
   - "disabledOps 目前是声明式登记（airmark 报告引述），真 runtime 强制检测待 M4"
-  - "full 档场景 v1 不收（铁律八）"
+  - "full 档自 D-008 起允许新增（本库 2 条 generic-cli 首批），但默认 CI 仍只跑 smoke；full 的常态化执行入口待 Task 5 定"
