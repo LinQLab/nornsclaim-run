@@ -106,8 +106,9 @@ disabledOps[] / maxRounds`。
 
 ## 5. Trace schema（`nornpass-trace/0.1.0`，M4）
 
-最小公共格式 + 最小 SDK（铁律八护栏）：v1 **不做**查询/聚合/可视化/指标看板/LLM 评分——
-换了后端（Langfuse）零改埋点，但不为「另一个 observability 套件」铺路。
+最小公共格式 + 最小 SDK（铁律八护栏）：**不做**查询/聚合/指标看板/LLM 评分（D-008 窄口径：
+仅允许由真实 report/evidence 生成**离线、只读、单文件 HTML** 呈现——无服务器、无数据库、
+无账号、无云端）——换了后端（Langfuse）零改埋点，但不为「另一个 observability 套件」铺路。
 
 ### 5.1 span 模型
 
@@ -160,7 +161,8 @@ disabledOps[] / maxRounds`。
 
 Trace 只做最小格式 + 最小 SDK；`missing` 声明是契约的一部分（driver 不假装有它没有的证据，
 当前 mistcode driver 仍声明 `missing: ["spans"]`——trace 有了，SDK 原生 span 转储没有）。
-full 档场景 v1 不收。
+full 档场景：D-008 起允许新增 full priority 场景（supersede「v1 只收 smoke」）；smoke 仍是
+默认 CI，full 走显式入口，不得拖慢或改变 smoke 门禁语义。
 
 ## 7. 证据包 schema（`nornpass-evidence/0.1.0`，M5 T5.1）
 

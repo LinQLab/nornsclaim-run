@@ -79,3 +79,14 @@
   - README/CHANGELOG/命名定稿 同步更新
 - **查重**：npm `nornsclaim-run` FREE，GitHub 仓库 0 结果（2026-12-03）
 - **待办**：INTERFACE.md schema 标识同步更新；GitHub 私有仓库重建；MistCode 端硬编码同步迁移
+
+## 2026-12-08 D-008：统一功能更新与单次发布边界
+
+- **决策人**：LinQ
+- **内容**：
+  1. 本轮按「三平台门禁 → full tier 垂直场景 → 离线 HTML 报告 → driver/Action 生态」推进，全部完成后只发布一个正式版本（暂定 `v1.3.0`）；中间不发 npm、不打 Release。
+  2. supersede 铁律七与 INTERFACE §6 的「v1 只收 smoke / full 档不收」：允许新增 full priority 场景，但 smoke 仍是默认 CI；full 走显式入口，不能拖慢或改变 smoke 门禁。
+  3. 对「不可视化」护栏作窄口径澄清：只允许由真实 report/evidence 生成**离线、只读、单文件 HTML**；不做服务器、数据库、账号、云端查询/聚合/指标看板，也不做桌面或云端平台。
+  4. 第一版 HTML 只消费现有 report/evidence 字段，**不变 schema 标识**；后续若确需改契约，仍走铁律五的升版与双边回归。
+  5. MistCode 继续只是平级 driver；本轮能力不得做成宿主专属。
+- **影响**：`tasks/plan.md` / `tasks/todo.md` 是本轮执行清单；最终发布前必须完成全平台测试、npm pack、异地 npx、HTML 实渲染和文档一致性验收。
