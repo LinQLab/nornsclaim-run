@@ -5,6 +5,8 @@ name: Publish to npm
 #   1. npmjs.com → nornsclaim-run 包 → Settings → Trusted Publisher 已绑定：
 #      GitHub / LinQLab / nornsclaim-run / workflow filename: publish.yml
 #   2. 仓库须为 public（OIDC 交换要求）
+#   3. npm CLI >= 11.5.1 才支持 OIDC 可信发布；Node 22 内置 npm 10.x 不支持，
+#      必须在 publish 前显式升级（2026-12-08 E404 六连败根因：runner npm 10.9.9）
 # 触发：发布 GitHub Release（自动带 tag）或手动 dispatch
 on:
   release:
@@ -23,6 +25,9 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      # 关键修复：Node 22 内置 npm 10.9.9 不支持 trusted publishing（需 >= 11.5.1），
+      # 不升级则 OIDC 换不到发布令牌，PUT 被 registry 回 E404——之前六连败即此因
+      - run: npm install -g npm@11
       - run: npm ci
       - run: npm test
       - run: npm publish --provenance --access public
