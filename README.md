@@ -168,7 +168,7 @@ Two independent axes:
 
 (honest scope)
 
-- Default CI runs the smoke tier; `full`-tier scenarios are allowed since D-008 (first vertical lives in the `generic-cli` domain) and run via explicit entry points only.
+- Default CI runs the smoke tier; `full`-tier scenarios are allowed since D-008 and run via explicit entry points only — 5 scenarios in the `generic-cli` domain anchor distinct generic failure modes: honest multistep chain (pass), silent step-skip, content drift (lying artifacts), clobbered pre-existing artifacts, and clean-artifacts-but-nonzero-exit.
 - MistCode driver declares `missing: ["spans"]` — SDK-native span dump not yet implemented.
 - No trace query / aggregation / visualization / dashboards.
 - CI gate runs on all three platforms (ubuntu / windows / macos) since the D-008 matrix.

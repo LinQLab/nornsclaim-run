@@ -3,6 +3,15 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [Unreleased] — v1.4 场景库扩容：generic-cli 域 3 条 block 型场景
+
+- **feat(scenarios)**：场景库 8 → 11 条（smoke 6 + full 5），generic-cli 域新增 3 条互不重叠的通用失败模式锚点，全部 cli driver / full 档 / 显式入口（`scenario:full:drift` / `:clobber` / `:nzexit`）：
+  - `scn-cli-content-drift`：**写了但写错**——manifest 存在但行数说谎（硬编码 999 冒充真实派生），agent 自己的弱校验放行，唯外部门禁的产物断言拦（与 silent-skip 的"文件缺失"互补）
+  - `scn-cli-preexisting-clobber`：**改坏既有产物**——workspace 预置版本锁文件（git 跟踪），任务全对但 step2.5 覆盖它；锚定重构时误改无关文件的高频事故
+  - `scn-cli-nonzero-exit`：**产物全对但进程失败**——三步全对、产物诚实，最后 exit 3；场景库首个 exit-code 断言先例（产物断言放行对照）
+- **fix(driver)**：cli driver `resolveAssertions` 假设所有断言都有 path——exit-code 断言是 runtime 级（无 path），`path.isAbsolute(undefined)` 直接崩；该 bug 由 nonzero-exit 场景首次实跑抓到（exit-code 无先例的代价），已修：无 path 断言原样透传
+- **验证**：Checkpoint A 全绿——mock 2 条（pass 0 / block 1）+ full 5 条（诚实链 0 / 其余 4 条全 1 fail-closed）实跑，finding 全部精确定位；eddastone 全库 11 条 + manifest 一致；smoke 6 条为 mistcode-runtime 狗粮场景（本地无 MistCode 环境，fail-closed exit 2 如实拒绝，schema 由 eddastone 静态校验覆盖）
+
 ## [1.3.0] - 2026-12-09 — D-008 统一更新：三平台门禁 + full tier 落地（单次发布）
 
 - **docs(scope)**：D-008 决策落盘——统一功能更新边界：`full` 档场景自本决策起允许新增（supersede "v1 只收 smoke"）；可视化收窄为离线只读单文件 HTML（无服务、无数据库、无示例数据）；本批更新完成后**单次发布**（1.3.0，无 schema breaking），开发期只做原子提交与 CI 验证、不发版

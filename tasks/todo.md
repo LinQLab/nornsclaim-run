@@ -122,11 +122,11 @@
 **Description:** multistep-agent.js 加 `drift-manifest` 变体：三步全跑、manifest 存在，但行数硬编码 999 冒充真实派生。file-content 断言锚定 `lines=3` → blocker 拦截。锚定 agent 用假内容交差（高频：幻觉数据、硬编码绕过真实计算）。
 
 **Acceptance criteria:**
-- [ ] 场景实跑 exit 1，finding 定位到 build/manifest.txt 内容不符。
-- [ ] 对照验证：`multistep-build`（正常变体）跑同断言 → pass。
-- [ ] manifest 登记 + counts 一致；eddastone check 过。
+- [x] 场景实跑 exit 1，finding 定位到 build/manifest.txt 内容不符。
+- [x] 对照验证：`multistep-build`（正常变体）跑同断言 → pass。
+- [x] manifest 登记 + counts 一致；eddastone check 过。
 
-**Verification:** 场景命令实跑双向对照；`npm run scenario:full:block`。
+**Verification:** 场景命令实跑双向对照；`npm run scenario:full:block`。（完成：commit 6fa255c）
 
 **Dependencies:** Task 1
 
@@ -139,11 +139,11 @@
 **Description:** workspace 预置版本锁文件 config.txt（git 跟踪）；`clobber-config` 变体执行中将其覆盖为错误内容。file-content 断言 expected=原始内容 → blocker 拦截。锚定 agent 重构时误改无关文件（高频事故）。
 
 **Acceptance criteria:**
-- [ ] ws-multistep-clobber/ 预置文件被 git 跟踪（不在 .gitignore 误伤范围）。
-- [ ] 场景实跑 exit 1，finding 定位到 config.txt 内容不符。
-- [ ] manifest 登记 + counts 一致；eddastone check 过。
+- [x] ws-multistep-clobber/ 预置文件被 git 跟踪（不在 .gitignore 误伤范围）。
+- [x] 场景实跑 exit 1，finding 定位到 config.txt 内容不符。
+- [x] manifest 登记 + counts 一致；eddastone check 过。
 
-**Verification:** 场景命令实跑；`git status` 核对预置文件被跟踪。
+**Verification:** 场景命令实跑；`git status` 核对预置文件被跟踪。（完成：commit 1664353）
 
 **Dependencies:** Task 1
 
@@ -156,11 +156,11 @@
 **Description:** `nonzero-exit` 变体：三步全对、manifest 如实，最后 `process.exit(3)`。file-content 断言全放行 + exit-code 断言 expected 0 blocker:true → 拦。锚定"产物说话 ≠ 进程语义干净"双门槛（场景库首个 exit-code 断言先例）。
 
 **Acceptance criteria:**
-- [ ] 场景实跑 exit 1，finding 定位到退出码。
-- [ ] exit-code 断言存在先例并写入 eddastone 模板说明（如适用）。
-- [ ] manifest 登记 + counts 一致；eddastone check 过。
+- [x] 场景实跑 exit 1，finding 定位到退出码。
+- [x] exit-code 断言存在先例（nornfire3 测试 #5 + cli driver 无 path 断言透传修复）。
+- [x] manifest 登记 + counts 一致；eddastone check 过。
 
-**Verification:** 场景命令实跑；RED/GREEN 双向（exit 归 0 时同断言必过）。
+**Verification:** 场景命令实跑；RED/GREEN 双向（exit 归 0 时同断言必过）。（完成：commit 05eb661）
 
 **Dependencies:** Task 1
 
