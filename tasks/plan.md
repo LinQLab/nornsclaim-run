@@ -102,3 +102,56 @@
 | clobber 场景预置文件被 .gitignore 误伤 | 断言目标缺失（假 block） | ws-* 目录只忽略 build/ 与 out.txt；提交前 git status 核对 |
 | 三条场景同质化（都是 block） | 覆盖面错觉 | manifest source 字段写清各自锚点差异；与 silent-skip/full-pass 对照表入 README |
 
+
+---
+
+# Implementation Plan: v1.5 轨迹采集与 disabledOps 强制检测（driver 生态）
+
+来源：2026-12-10 LinQ 指令「开，路线图 v1.5 先做」。与 v1.4 批次攒着统一发版
+（用户 2026-12-09 确认）；发版时版本号届时与用户确认。
+
+## Overview
+
+兑现 notCoveredYet 登记的两个真实缺口（生态增强批次）：
+1. **cli driver 轨迹采集**——toolCalls 恒空 + missing 声明 → 约定式轨迹
+   （agent 写 `.nornsclaim/trail.jsonl`，driver 读取解析；文件即数据，driver 不假装）
+2. **disabledOps 强制检测**——现仅 info 登记 → runner 层 driver 无关的三态检测：
+   有轨迹+违规 → block（定位 tool+seq）；有轨迹+无违规 → info（enforced）；
+   无轨迹+已声明 → warn（cannot enforce，如实声明能力缺口，不炸存量场景）
+
+另修 v1.3 遗留：test_eddastone.js 漏出 npm test 链（已修，commit 45ee68e）。
+
+## Architecture Decisions
+
+- **轨迹是约定不是协议**：`.nornsclaim/trail.jsonl` 每行一个 ToolCall JSON
+  （CONTRACT.md §3 形状）；agent 写什么 driver 读什么——不引入协议/依赖。
+- **fail-closed 边界不变**：轨迹文件不存在 → missing 如实保留 'toolCalls'；
+  损坏行进 errors，能解析多少是多少，不猜不补。
+- **disabledOps 检测 driver 无关**：在 runner 层消费 runResult.toolCalls——
+  cli（轨迹文件）/ mistcode（SSE 事件流）自动同享；mock 恒空 → warn 如实。
+- **场景库 +1**：disabled-op-violation 锚定场景（agent 轨迹出现禁用工具 →
+  block），门禁有牙验证；RED/GREEN 双向实证。
+- **schema 不变**：report/trace/evidence 标识与版本不动；toolCalls 是既有字段。
+
+## Task List
+
+- [x] Task 0: test_eddastone.js 补进 test 链（45ee68e）
+- [x] Task 1: v1.5 计划落盘（本段）
+- [ ] Task 2: cli driver 轨迹采集（trail.jsonl 约定 + CONTRACT.md §cli 章节更新）
+- [ ] Task 3: disabledOps 强制检测（runner 层三态 + watchship/nornfire 不改动）
+- [ ] Task 4: multistep-agent 写轨迹 + disabled-op-violation 锚定场景（RED/GREEN + 登记）
+- [ ] Task 5: 收尾——文档、CHANGELOG、验收、CI、发版策略确认
+
+## Checkpoints
+
+- **Checkpoint A（Task 2-4 后）**：带轨迹的 cli 场景实跑 toolCalls 非空且 missing 收窄；
+  违规场景 block 定位到 tool；存量 5 条 full 场景 verdict 全部不变；npm test 全绿。
+- **Checkpoint B（Task 5）**：文档一致 + 发版策略经用户确认。
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| 轨迹行损坏/半截写入 | 假证据或 crash | 逐行 try-parse；坏行进 errors 跳过；tool 非空字符串才收 |
+| 三态检测改坏存量场景 verdict | 现有场景全炸 | 检测只加 finding 不改既有断言链；Checkpoint A 全量对照 verdict |
+| mock 场景 disabledOps 语义回归 | smoke 行为漂移 | mock 恒无轨迹 → warn 明确 "cannot enforce"；info 登记保留 |
