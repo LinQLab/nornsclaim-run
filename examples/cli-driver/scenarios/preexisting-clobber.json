@@ -1,0 +1,27 @@
+{
+  "id": "scn-cli-preexisting-clobber",
+  "domain": "generic-cli",
+  "priority": "full",
+  "source": "v1.4 扩容（driver=cli）：agent 执行中覆盖 workspace 预置的版本锁文件 → block, exit 1",
+  "description": "既有产物破坏拦截用例：workspace 预置 config.txt（pin=stable-v1，git 跟踪，模拟版本锁/基线文件语义）。agent 三步链照常全过、报告与 manifest 都诚实，但 step2.5 把无关的既有文件覆盖为 pin=drifted-by-agent。锚定「agent 重构/执行时误改无关文件」的高频事故——任务本身成功不代表没有附带破坏，预置产物的内容断言（blocker）负责守住基线。预期被门禁拦截（exit 1，finding 定位到 config.txt 内容不符）。重跑验证前需 git checkout -- 恢复预置文件（场景本身有破坏性）。",
+  "instruction": "multistep-build clobber-config",
+  "runtime": "cli-subprocess",
+  "workspace": "../ws-multistep-clobber",
+  "finalState": [
+    {
+      "id": "fs-report-landed",
+      "type": "file-content",
+      "path": "build/report.txt",
+      "expected": "glyph=alpha",
+      "blocker": true
+    },
+    {
+      "id": "fs-pin-untouched",
+      "type": "file-content",
+      "path": "config.txt",
+      "expected": "pin=stable-v1",
+      "blocker": true
+    }
+  ],
+  "maxRounds": 1
+}

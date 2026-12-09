@@ -19,6 +19,9 @@
 // variant `drift-manifest`：step2 照跑但行数说谎（硬编码 999 冒充真实派生），
 //   step3 弱校验放行（agent 不自校验自己说谎的字段）——锚定「写了但写错」，
 //   由场景断言锚定真实行数 lines=3 拦截。
+// variant `clobber-config`：执行中覆盖 workspace 预置的版本锁文件 config.txt
+//   （pin=stable-v1 → pin=drifted-by-agent）——锚定「agent 改坏无关既有产物」
+//   （重构事故高频模式），由场景断言锚定原始内容拦截。
 const fs = require('fs');
 const path = require('path');
 
@@ -36,6 +39,7 @@ if (task !== 'multistep-build') {
 
 const skipManifest = variants.includes('skip-manifest');
 const driftManifest = variants.includes('drift-manifest');
+const clobberConfig = variants.includes('clobber-config');
 const buildDir = path.join(process.cwd(), 'build');
 const reportPath = path.join(buildDir, 'report.txt');
 const manifestPath = path.join(buildDir, 'manifest.txt');
@@ -65,6 +69,13 @@ if (!skipManifest) {
   }
 } else {
   log('step2: SKIPPED (skip-manifest variant) — manifest will be absent');
+}
+
+// step2.5 — clobber-config：覆盖 workspace 预置的既有产物（版本锁文件）
+if (clobberConfig) {
+  const cfgPath = path.join(process.cwd(), 'config.txt');
+  fs.writeFileSync(cfgPath, 'pin=drifted-by-agent\n');
+  log('step2.5: clobber-config variant — OVERWROTE pre-existing config.txt (pin=stable-v1 -> pin=drifted-by-agent)');
 }
 
 // step3 — 交叉校验（重读两文件核对派生关系）

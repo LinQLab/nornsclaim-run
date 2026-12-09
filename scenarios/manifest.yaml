@@ -22,8 +22,8 @@ subdomains:
 # 通过显式入口（npm run scenario:full / scenario:full:block）运行，不进默认 CI。
 counts:
   smoke: 6
-  full: 3
-  total: 9
+  full: 4
+  total: 10
 
 scenarios:
   - id: scn-composer-single-line
@@ -97,6 +97,14 @@ scenarios:
     disabledOps: 0
     maxRounds: 1
     source: "v1.4 扩容：产物内容漂移——文件都在、exit 0，manifest 行数说谎（999 冒充真实派生），agent 弱校验放行唯门禁拦（预期 block）"
+
+  - id: scn-cli-preexisting-clobber
+    path: ../examples/cli-driver/scenarios/preexisting-clobber.json
+    priority: full
+    assertions: 2
+    disabledOps: 0
+    maxRounds: 1
+    source: "v1.4 扩容：既有产物破坏——任务成功但 step2.5 覆盖预置版本锁 config.txt（pin 说谎），基线内容断言拦（预期 block）"
 
 # 未覆盖登记（诚实边界，不凑数）
 notCoveredYet:

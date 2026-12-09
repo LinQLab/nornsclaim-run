@@ -56,7 +56,8 @@
     "example:otel-hello": "node examples/otel-hello/hello.js",
     "scenario:full": "node packages/runner/cli.js examples/cli-driver/scenarios/full-pass.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
     "scenario:full:block": "node packages/runner/cli.js examples/cli-driver/scenarios/full-silent-skip.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
-    "scenario:full:drift": "node packages/runner/cli.js examples/cli-driver/scenarios/content-drift.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\""
+    "scenario:full:drift": "node packages/runner/cli.js examples/cli-driver/scenarios/content-drift.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
+    "scenario:full:clobber": "node packages/runner/cli.js examples/cli-driver/scenarios/preexisting-clobber.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\""
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
