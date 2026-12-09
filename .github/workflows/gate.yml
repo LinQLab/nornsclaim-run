@@ -10,19 +10,24 @@ on:
 
 jobs:
   gate:
-    name: 'Gate — ${{ matrix.os }} (tests + pass + block)'
+    name: 'Gate — ${{ matrix.os }} / node ${{ matrix.node }} (tests + pass + block)'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['22']
+        # engines 声明 >=18：下限实测采样（纯 JS 零 native 依赖，架构无差异，不设矩阵）
+        include:
+          - os: ubuntu-latest
+            node: '18'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '${{ matrix.node }}'
       - run: npm ci --no-audit --no-fund
-      - name: 'Full test suite (8 packages)'
+      - name: 'Full test suite (10 packages)'
         run: npm test
       - name: 'Mock pass scenario (must stay green)'
         run: node packages/runner/cli.js examples/mock-driver/scenarios/pass.json --driver=mock
