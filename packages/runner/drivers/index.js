@@ -4,12 +4,15 @@
 // 为 CommonJS —— ESM→CJS 命名导入互操作，路径写全（ESM 不做目录解析，必须带 /index.js）。
 
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { runMockAgent } from '../../mock-agent/index.js';
 import { createCliDriver } from './cli/index.js';
 
 const registry = new Map();
 
-const ROOT = path.resolve(import.meta.dirname, '..', '..', '..'); // drivers/ → runner/ → packages/ → nornsclaim-run 根
+// import.meta.dirname 需 Node >= 20.11；engines 声明 >=18，故用 fileURLToPath(dirname(url)) 全版本兼容
+// 注意：fileURLToPath(import.meta.url) 是文件路径，需先 dirname 取目录再上三级，少一级会偏到 packages/
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'); // drivers/ → runner/ → packages/ → 根
 
 /**
  * 登记一个 driver
