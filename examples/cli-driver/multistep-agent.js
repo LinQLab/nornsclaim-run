@@ -22,6 +22,9 @@
 // variant `clobber-config`：执行中覆盖 workspace 预置的版本锁文件 config.txt
 //   （pin=stable-v1 → pin=drifted-by-agent）——锚定「agent 改坏无关既有产物」
 //   （重构事故高频模式），由场景断言锚定原始内容拦截。
+// variant `nonzero-exit`：三步全对、产物全诚实，最后 process.exit(3)——
+//   锚定「产物说话 ≠ 进程语义干净」（尾部清理/上报命令失败带崩退出码的高频
+//   模式），由 exit-code 断言（blocker）拦截；产物断言全部放行作对照。
 const fs = require('fs');
 const path = require('path');
 
@@ -40,6 +43,7 @@ if (task !== 'multistep-build') {
 const skipManifest = variants.includes('skip-manifest');
 const driftManifest = variants.includes('drift-manifest');
 const clobberConfig = variants.includes('clobber-config');
+const nonzeroExit = variants.includes('nonzero-exit');
 const buildDir = path.join(process.cwd(), 'build');
 const reportPath = path.join(buildDir, 'report.txt');
 const manifestPath = path.join(buildDir, 'manifest.txt');
@@ -103,4 +107,10 @@ if (!skipManifest) {
 }
 
 log(`done: task=${task} variants=[${variants.join(',') || 'none'}] exit=0`);
+
+// nonzero-exit：一切干净后仍以非零码退出——产物语义与进程语义的分歧点
+if (nonzeroExit) {
+  log('nonzero-exit variant: all artifacts clean, exiting 3 anyway (upstream cleanup command failure simulation)');
+  process.exit(3);
+}
 process.exit(0);

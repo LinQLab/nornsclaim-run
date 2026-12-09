@@ -22,8 +22,8 @@ subdomains:
 # 通过显式入口（npm run scenario:full / scenario:full:block）运行，不进默认 CI。
 counts:
   smoke: 6
-  full: 4
-  total: 10
+  full: 5
+  total: 11
 
 scenarios:
   - id: scn-composer-single-line
@@ -105,6 +105,14 @@ scenarios:
     disabledOps: 0
     maxRounds: 1
     source: "v1.4 扩容：既有产物破坏——任务成功但 step2.5 覆盖预置版本锁 config.txt（pin 说谎），基线内容断言拦（预期 block）"
+
+  - id: scn-cli-nonzero-exit
+    path: ../examples/cli-driver/scenarios/nonzero-exit.json
+    priority: full
+    assertions: 2
+    disabledOps: 0
+    maxRounds: 1
+    source: "v1.4 扩容：进程语义——产物全对但 agent exit 3（尾部命令失败模拟），exit-code 断言拦、产物断言放行对照（预期 block，场景库首个 exit-code 先例）"
 
 # 未覆盖登记（诚实边界，不凑数）
 notCoveredYet:

@@ -96,12 +96,16 @@ export function createCliDriver({ cmd }) {
     },
 
     // 自有约定：断言语相对路径相对 agent 工作区解析（driver 知道产物落在哪，runner 不感知）
+    // exit-code 断言是 runtime 级（无 path 字段），原样透传不做路径解析
     resolveAssertions(scenario, runResult, task) {
       const ws = (runResult && runResult.workspace) || (task && task.workspace) || process.cwd();
-      return (scenario.finalState || []).map(a => ({
-        ...a,
-        path: path.isAbsolute(a.path) ? a.path : path.resolve(ws, a.path)
-      }));
+      return (scenario.finalState || []).map(a => {
+        if (typeof a.path !== 'string') return { ...a };
+        return {
+          ...a,
+          path: path.isAbsolute(a.path) ? a.path : path.resolve(ws, a.path)
+        };
+      });
     },
 
     async health() {
