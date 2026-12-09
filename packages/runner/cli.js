@@ -11,6 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { detectDisabledOpsViolations } from './disabled-ops.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -172,17 +173,8 @@ async function evalOnce() {
       target: 'rounds', evidence: 'maxRounds < 1 is invalid', remediation: 'Set maxRounds >= 1'
     });
   }
-  const disabled = scenario.disabledOps || [];
-  if (disabled.length > 0) {
-    // mock 层：声明式登记禁用清单，供 airmark 报告引述（真 runtime 时按 span 检测）
-    extraFindings.push({
-      id: 'nornfire.disabled-ops-registered',
-      layer: 'behavior', severity: 'info', component: 'nornfire',
-      target: 'disabledOps',
-      evidence: `${disabled.length} disabled op(s) registered: ${disabled.map(d => d.tool).join(', ')}`,
-      remediation: 'Enforcement active when real runtime is connected (M3+)'
-    });
-  }
+  // disabledOps 强制检测：三态纯函数（packages/runner/disabled-ops.js）
+  extraFindings.push(...detectDisabledOpsViolations(scenario, runResult));
 
   return {
     verdict: result.verdict,
