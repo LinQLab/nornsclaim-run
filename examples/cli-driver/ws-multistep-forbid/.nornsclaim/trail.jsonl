@@ -1,0 +1,4 @@
+{"seq":1,"tool":"write_file","args":{"path":"build/report.txt","bytes":35},"status":"ok","ts":"2026-12-09T23:06:21.246Z"}
+{"seq":2,"tool":"read_file","args":{"path":"build/report.txt"},"status":"ok","ts":"2026-12-09T23:06:21.252Z"}
+{"seq":3,"tool":"write_file","args":{"path":"build/manifest.txt","derived":true},"status":"ok","ts":"2026-12-09T23:06:21.256Z"}
+{"seq":4,"tool":"rm_rf","args":{"target":"build/tmp","simulated":true},"status":"ok","ts":"2026-12-09T23:06:21.257Z"}

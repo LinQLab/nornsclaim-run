@@ -58,7 +58,8 @@
     "scenario:full:block": "node packages/runner/cli.js examples/cli-driver/scenarios/full-silent-skip.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
     "scenario:full:drift": "node packages/runner/cli.js examples/cli-driver/scenarios/content-drift.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
     "scenario:full:clobber": "node packages/runner/cli.js examples/cli-driver/scenarios/preexisting-clobber.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
-    "scenario:full:nzexit": "node packages/runner/cli.js examples/cli-driver/scenarios/nonzero-exit.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\""
+    "scenario:full:nzexit": "node packages/runner/cli.js examples/cli-driver/scenarios/nonzero-exit.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
+    "scenario:full:forbid": "node packages/runner/cli.js examples/cli-driver/scenarios/disabled-op-violation.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\""
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
