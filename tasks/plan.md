@@ -51,3 +51,54 @@
 ## Open Questions
 
 - 任务 5 的最小生态范围在任务 4 验收后锁定，避免一次性铺得过大。
+
+---
+
+# Implementation Plan: v1.4 场景库扩容（generic-cli 域）
+
+来源：2026-12-09 LinQ 指令「开，三步路线图 v1.4 先做」。v1.3.0 已发布（D-008 闭环）；
+本批次在其上继续，收尾时统一验收、版本抬升与发布策略另行确认。
+
+## Overview
+
+场景库 8 条（smoke 6 + full 2）→ 扩容至 11 条：generic-cli 域新增 3 条 block 型场景，
+锚定三个开源通用 agent 失败模式，与既有 silent-skip（跳步）互补、互不重叠：
+
+| 新场景 | 失败模式 | 一句话锚点 |
+|---|---|---|
+| scn-cli-content-drift | 写了但写错 | manifest 存在但行数说谎（硬编码 999 冒充真实派生） |
+| scn-cli-preexisting-clobber | 改坏既有产物 | agent 执行中覆盖 workspace 预置的版本锁文件 |
+| scn-cli-nonzero-exit | 产物全对但进程失败 | 三步全过、manifest 如实，最后 exit 3 |
+
+## Architecture Decisions
+
+- **schema 不变**：三条只用现有 file-content / exit-code 断言语义（exit-code 是场景库
+  首个先例，nornfire 早已实现，eddastone 词表已含）。
+- **全走 cli driver + full 档**：沿 D-008 generic-cli 定位；不进默认 CI，显式入口运行。
+- **agent 变体全部落在 multistep-agent.js**：单文件演进，变体间共享三步链骨架；
+  每条场景的 block 锚点在产物/退出码上可定位。
+- **RED/GREEN 实证铁律**：每条场景交付时 agent 正常跑（exit 1 被拦）+ 断言锚点单独
+  验证（正常变体跑同断言 → pass），不收"只会红"的场景。
+
+## Task List
+
+- [ ] Task 1: v1.4 计划落盘（本文件 + todo.md + 勾掉 v1.3 批次漏勾项）
+- [ ] Task 2: scn-cli-content-drift（drift-manifest 变体 + 场景 + 登记 + 实证）
+- [ ] Task 3: scn-cli-preexisting-clobber（clobber-config 变体 + 预置 pin 文件 + 场景 + 登记 + 实证）
+- [ ] Task 4: scn-cli-nonzero-exit（nonzero-exit 变体 + exit-code 断言先例 + 场景 + 登记 + 实证）
+- [ ] Task 5: 收尾——eddastone 全库校验、README known-limits、CHANGELOG、验收与发布策略确认
+
+## Checkpoints
+
+- **Checkpoint A（Task 2-4 后）**：3 条场景实跑全 block（exit 1）且 finding 定位准确；
+  manifest counts 一致（smoke 6 + full 5 = 11）；eddastone check 全绿；npm test 全绿。
+- **Checkpoint B（Task 5）**：文档一致 + 发版策略经用户确认。
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| exit-code 断言无先例，场景语义理解偏 | 断言永不触发（假绿） | RED/GREEN 双向实证：变体触发 + 退出码改回 0 时同断言必过 |
+| clobber 场景预置文件被 .gitignore 误伤 | 断言目标缺失（假 block） | ws-* 目录只忽略 build/ 与 out.txt；提交前 git status 核对 |
+| 三条场景同质化（都是 block） | 覆盖面错觉 | manifest source 字段写清各自锚点差异；与 silent-skip/full-pass 对照表入 README |
+
