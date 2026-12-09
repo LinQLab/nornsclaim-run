@@ -21,11 +21,19 @@ inputs:
   version:
     description: 'nornsclaim-run version to run via npx'
     required: false
-    default: '1.1.1'
+    default: '1.2.0'
   working-directory:
     description: 'Directory the gate runs in'
     required: false
     default: '.'
+
+outputs:
+  verdict:
+    description: 'Gate verdict from the report (pass | warn | block | unknown)'
+    value: ${{ steps.gate.outputs.verdict }}
+  exit-code:
+    description: 'Runner exit code (0 pass/warn, 1 block, 2 configuration error)'
+    value: ${{ steps.gate.outputs.exit-code }}
 
 runs:
   using: 'composite'
@@ -36,12 +44,43 @@ runs:
         node-version: '20'
 
     - name: 'Run nornsclaim-run gate'
+      id: gate
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        set -euo pipefail
+        set -u
         args=(--driver="${{ inputs.driver }}")
         if [ -n "${{ inputs.cmd }}" ]; then
           args+=(--cmd="${{ inputs.cmd }}")
         fi
-        npx --yes nornsclaim-run@${{ inputs.version }} "${{ inputs.scenario }}" "${args[@]}"
+        out_dir="$(mktemp -d)"
+        report="$out_dir/gate-report.json"
+
+        # 退出码原样保留（0 pass/warn、1 block、2 配置错误）——不吞、不重试、不放水。
+        # 结构化出口：JSON report 落盘供 outputs/annotations 解析；
+        # markdown 摘要直接写进 GITHUB_STEP_SUMMARY（PR 页面可见）。
+        code=0
+        npx --yes nornsclaim-run@${{ inputs.version }} "${{ inputs.scenario }}" "${args[@]}" \
+          --report-out="$report" \
+          --summary-out="${GITHUB_STEP_SUMMARY:-$out_dir/gate-summary.md}" || code=$?
+
+        verdict="$(node -e "try{process.stdout.write(String(require(process.argv[1]).verdict||'unknown'))}catch(e){process.stdout.write('unknown')}" "$report")"
+        {
+          echo "verdict=$verdict"
+          echo "exit-code=$code"
+        } >> "${GITHUB_OUTPUT:-$out_dir/outputs.txt}"
+
+        # block finding 逐条发 annotation（PR 检查页/文件视图直接标出）
+        node -e "
+          try {
+            const r = require(process.argv[1]);
+            for (const f of (r.findings || []).filter((x) => x && x.severity === 'block')) {
+              const id = String(f.id || 'finding');
+              const ev = String(f.evidence || '').slice(0, 180);
+              console.log('::error::' + id + ' — ' + ev);
+            }
+          } catch (e) { /* no report: runner already printed the real error */ }
+        " "$report"
+
+        echo "▶ gate verdict=$verdict exit-code=$code"
+        exit $code

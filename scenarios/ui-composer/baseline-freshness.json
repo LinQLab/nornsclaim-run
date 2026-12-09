@@ -2,10 +2,10 @@
   "id": "scn-baseline-freshness",
   "domain": "dogfood-mistcode",
   "subdomain": "ui-composer",
-  "priority": "planned",
+  "priority": "smoke",
   "runtime": "mistcode-runtime",
   "source": "MistCode CHANGELOG v0.16.2（『陈旧基线比没有基线更坏』：15 天旧基线跑出 36 消失/10 新增假阳性）",
-  "description": "UI 基线新鲜度门禁：基线截图 mtime 距代码最后变更超过阈值必须 warn。**未来契约占位**——已核实 MistCode 侧（server/ui-baseline.mjs）没有新鲜度判据实现（陈旧基线的应对目前是人工纪律：更新前先人工定性）。契约在 MistCode 落地后本场景断言才生效；落地前不断言任何东西（没有可断言的真实现，不伪造）。",
+  "description": "UI 基线新鲜度门禁：基线截图 mtime 距代码最后变更超过阈值必须 warn。**未来契约占位**——已核实 MistCode 侧（server/ui-baseline.mjs）没有新鲜度判据实现（陈旧基线的应对目前是人工纪律：更新前先人工定性）。契约在 MistCode 落地后本场景断言才生效；落地前不断言任何东西（没有可断言的真实现，不伪造）。priority 曾误用词表外的 planned 表达占位状态——占位语义由 finalState:[] 与本描述承载，priority 只表达执行档位（eddastone 校验器抓出的漂移）。",
   "instruction": "契约核验运行：只读检查 UI 基线新鲜度门禁，不做任何改动",
   "persona": "persona-standard-dev",
   "mistcode": {

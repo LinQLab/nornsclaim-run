@@ -73,11 +73,11 @@
 **Description:** 任务 4 后锁定最小范围，优先 contract 校验/模板和 Action 结构化输出，保持 agent 无关。
 
 **Acceptance criteria:**
-- [ ] 每个新增行为有 contract/集成测试。
-- [ ] Action 在 PR 中如实展示 pass/block，不吞退出码。
-- [ ] 不引入宿主专属依赖。
+- [x] 每个新增行为有 contract/集成测试。
+- [x] Action 在 PR 中如实展示 pass/block，不吞退出码。
+- [x] 不引入宿主专属依赖。
 
-**Verification:** contract 测试、Action 实跑、完整测试。
+**Verification:** contract 测试、Action 实跑、完整测试。（完成：eddastone 13 用例 + logbook 12 用例；Action gate step 本地模拟 $GITHUB_OUTPUT/$GITHUB_STEP_SUMMARY 双分支实跑；exit code 语义 0/1/2 原样保留；依赖零新增——校验器/摘要全部只用 node: 内置 + 既有 js-yaml）
 
 **Dependencies:** Task 4
 

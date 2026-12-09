@@ -1,0 +1,14 @@
+{
+  "id": "scn-<your-scenario-slug>",
+  "domain": "generic-cli",
+  "priority": "smoke",
+  "runtime": "cli-subprocess",
+  "source": "为什么要有这条场景：一次真实事故、一个高概率改版，或一条通用失败模式",
+  "description": "这条场景拦的是什么失败模式、断言锚在哪个产物上。smoke 进默认 CI；full 走显式入口（D-008）。",
+  "instruction": "<your-task> [variant]",
+  "workspace": "../ws-<your-scenario-slug>",
+  "finalState": [
+    { "id": "fs-artifact", "type": "file-content", "path": "build/artifact.txt", "expected": "expected-content-substring", "blocker": true }
+  ],
+  "maxRounds": 1
+}

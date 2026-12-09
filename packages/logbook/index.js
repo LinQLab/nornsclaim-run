@@ -262,8 +262,79 @@ function writeReportHtml(report, file) {
   return file;
 }
 
+// ---- Markdown summary（--summary-out，GitHub Step Summary 用）----
+// HTML 报告的姊妹渲染：同一份数据、零依赖、表格友好的纯 markdown。
+// 单元转义：| 会破坏表格 → \|；换行折空格。
+function escMd(s) {
+  return String(s ?? '')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ');
+}
+
+function summarizeMarkdown(report) {
+  if (!report || typeof report !== 'object') {
+    throw new Error('logbook: summarizeMarkdown requires a report object');
+  }
+  const meta = report.meta || {};
+  const scenario = meta.scenario || {};
+  const driver = meta.driver;
+  const trace = meta.trace;
+  const stats = report.stats || {};
+  const icon = report.verdict === 'block' ? ':x:' : (report.verdict === 'warn' ? ':warning:' : ':white_check_mark:');
+
+  const lines = [];
+  lines.push(`## nornsclaim-run gate — ${escMd(String(report.verdict ?? 'unknown').toUpperCase())} ${icon}`);
+  lines.push('');
+  lines.push(`**Scenario:** ${escMd(scenario.id || 'not recorded')} · ${escMd(scenario.domain ?? '')}/${escMd(scenario.priority ?? '')}`);
+  if (scenario.source) lines.push(`**Source:** ${escMd(scenario.source)}`);
+  lines.push(`**Stats:** ${escMd(stats.total ?? 0)} round(s), ${escMd(stats.passed ?? 0)} passed, ${escMd(stats.failed ?? 0)} failed`);
+  lines.push('');
+
+  if (driver) {
+    lines.push(`**Driver:** ${escMd(driver.name ?? 'n/a')} (${escMd(driver.kind ?? '?')}) · attempts ${escMd(driver.attempts ?? 'n/a')} · exit codes [${escMd((driver.exitCodes || []).join(', '))}] · toolCalls ${escMd(Array.isArray(driver.toolCalls) ? driver.toolCalls.length : 0)}`);
+    const missing = Array.isArray(driver.missing) ? driver.missing : [];
+    if (missing.length > 0) lines.push(`**Evidence gaps (declared):** ${missing.map((m) => `\`${escMd(m)}\``).join(', ')}`);
+  } else {
+    lines.push('**Driver:** _no driver evidence recorded (bare report.json)_');
+  }
+  lines.push('');
+
+  if (trace) {
+    const redaction = trace.redacted === true ? 'redacted' : (trace.redacted === false ? '**RAW — not safe to share**' : 'unknown');
+    lines.push(`**Trace:** \`${escMd(trace.id ?? 'n/a')}\` · ${escMd(trace.spans ?? 'n/a')} spans · ${redaction}${trace.error ? ` · error: ${escMd(trace.error)}` : ''}`);
+  } else {
+    lines.push('**Trace:** _no trace recorded for this run (mock/cli drivers declare missing: spans)_');
+  }
+  lines.push('');
+
+  const findings = Array.isArray(report.findings) ? report.findings : null;
+  if (!findings || findings.length === 0) {
+    lines.push('**Findings:** _clean — no findings for this run_');
+  } else {
+    lines.push('| Severity | Finding | Evidence |');
+    lines.push('|---|---|---|');
+    for (const f of findings) {
+      lines.push(`| ${escMd(f.severity ?? 'info')} | \`${escMd(f.id ?? 'n/a')}\` | ${escMd(f.evidence ?? '')} |`);
+    }
+  }
+  lines.push('');
+  lines.push(`<sub>nornsclaim-run logbook · generated from report.json · schema ${escMd(report.schemaVersion ?? 'n/a')}</sub>`);
+  lines.push('');
+  return lines.join('\n');
+}
+
+function writeSummaryMarkdown(report, file) {
+  const md = summarizeMarkdown(report);
+  const dir = path.dirname(file);
+  if (dir) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(file, md, 'utf8');
+  return file;
+}
+
 module.exports = {
   renderReportHtml,
   writeReportHtml,
+  summarizeMarkdown,
+  writeSummaryMarkdown,
   escapeHtml,
 };

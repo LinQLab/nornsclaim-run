@@ -140,4 +140,35 @@ check('9. writeReportHtml：落盘往返', () => {
   assert.ok(back.includes('scn-cli-multistep-full-silent-skip'), 'file missing scenario id');
 });
 
+check('10. summarizeMarkdown：verdict/场景/统计/findings 表 + 管道符转义', () => {
+  const r = fixture({ verdict: 'block' });
+  r.findings = [{
+    id: 'f|with-pipe', layer: 'behavior', severity: 'block', component: 'nornfire',
+    target: 't', evidence: 'expected "a|b" in <path>\nsecond line', remediation: 'fix | it'
+  }];
+  const md = L.summarizeMarkdown(r);
+  assert.ok(md.includes('## nornsclaim-run gate — BLOCK'), 'no verdict heading');
+  assert.ok(md.includes('scn-cli-multistep-full-silent-skip'), 'scenario id missing');
+  assert.ok(md.includes('| block |'), 'findings table row missing');
+  assert.ok(md.includes('a\\|b'), 'pipe not escaped in table cell');
+  assert.ok(!/\nsecond line/.test(md.split('| Evidence |')[1] || ''), 'raw newline inside table cell');
+  assert.ok(md.includes('`f\\|with-pipe`'), 'finding id pipe not escaped');
+});
+
+check('11. summarizeMarkdown：空态（无 trace/driver/findings）', () => {
+  const r = fixture({ meta: { tool: 'watchship', startedAt: '2026-12-09T00:00:00.000Z' }, findings: [] });
+  const md = L.summarizeMarkdown(r);
+  assert.ok(md.includes('_no trace recorded'), 'trace empty state missing');
+  assert.ok(md.includes('_no driver evidence recorded'), 'driver empty state missing');
+  assert.ok(md.includes('_clean — no findings for this run_'), 'findings empty state missing');
+});
+
+check('12. writeSummaryMarkdown：落盘往返', () => {
+  const file = path.join(tmp, 'summary.md');
+  L.writeSummaryMarkdown(fixture(), file);
+  const back = fs.readFileSync(file, 'utf8');
+  assert.ok(back.includes('## nornsclaim-run gate'), 'summary file missing heading');
+  assert.ok(back.includes('Artifact missing'), 'summary file missing evidence');
+});
+
 console.log(`\nlogbook: ${pass} passed, ${process.exitCode ? 'SOME FAILED' : 'all passed'}`);

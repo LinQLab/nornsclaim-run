@@ -45,7 +45,7 @@ for (const a of args) {
 }
 
 if (!scenarioPath) {
-  console.error('Usage: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR] [--flakyK=N] [--retryK=N] [--passK=N] [--html-out=<file>]');
+  console.error('Usage: node cli.js <scenario.json> [--driver=mock|cli] [--cmd="<exe> [args]"] [--workspace=DIR] [--flakyK=N] [--retryK=N] [--passK=N] [--html-out=<file>] [--report-out=<file>] [--summary-out=<file>]');
   process.exit(2);
 }
 
@@ -300,6 +300,23 @@ if (final.report && typeof flags['html-out'] === 'string' && flags['html-out']) 
   } catch (e) {
     console.log(`▶ HTML report failed: ${String(e.message).slice(0, 200)}`);
     htmlInfo = { path: null, error: 'RENDER_FAILED' };
+  }
+}
+
+// 结构化出口（Task 5，Action 消费基建）：--report-out=<file> 原样落盘 report JSON；
+// --summary-out=<file> 落盘 markdown 摘要（GITHUB_STEP_SUMMARY 即文件路径，直接写它）。
+// 两者与 verdict 无关：出口失败如实打印，不改门禁判定、不吞退出码。
+for (const [flag, writer, label] of [
+  ['report-out', (file) => { fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); fs.writeFileSync(path.resolve(file), JSON.stringify(final.report, null, 2), 'utf8'); return path.resolve(file); }, 'JSON report'],
+  ['summary-out', (file) => logbook.writeSummaryMarkdown(final.report, path.resolve(file)), 'Markdown summary'],
+]) {
+  if (final.report && typeof flags[flag] === 'string' && flags[flag]) {
+    try {
+      const out = writer(flags[flag]);
+      console.log(`▶ ${label}: ${out}`);
+    } catch (e) {
+      console.log(`▶ ${label} failed: ${String(e.message).slice(0, 200)}`);
+    }
   }
 }
 

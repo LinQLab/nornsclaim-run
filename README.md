@@ -92,6 +92,7 @@ npx nornsclaim-run examples/mock-driver/scenarios/pass.json --driver=mock
 
 ```yaml
 - uses: LinQLab/nornsclaim-run@v1.1.0
+  id: gate
   with:
     scenario: examples/mock-driver/scenarios/pass.json
     driver: mock
@@ -101,6 +102,28 @@ A `block` verdict exits non-zero and fails the job — the gate is the merge pol
 not another green check to ignore. The action runs the published npm package via
 `npx` (no install step) and works on any GitHub-hosted runner. Inputs: `scenario`,
 `driver` (default `mock`), `cmd` (for the cli driver), `version`, `working-directory`.
+
+Structured outputs (structured output, no swallowed exit codes): `steps.gate.outputs.verdict`
+(`pass | warn | block | unknown`) and `steps.gate.outputs.exit-code`. The step also writes a
+markdown summary into `$GITHUB_STEP_SUMMARY` (verdict, stats, findings table, evidence gaps)
+and emits one `::error::` annotation per block finding. Downstream jobs can branch on the verdict:
+
+```yaml
+- uses: LinQLab/nornsclaim-run@v1.1.0
+  id: gate
+  with:
+    scenario: scenarios/my-gate.json
+    driver: cli
+    cmd: node my-agent.js
+- if: always() && steps.gate.outputs.verdict == 'block'
+  run: echo "gate blocked the merge — see the step summary"
+```
+
+Validate scenarios before running them (same rules the runner enforces, shifted left):
+
+```bash
+node packages/eddastone/check.js my-scenario.json --manifest=scenarios/manifest.yaml
+```
 
 ## Run your own agent
 
