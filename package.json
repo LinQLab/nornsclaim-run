@@ -1,6 +1,6 @@
 {
   "name": "nornsclaim-run",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "E2E gate + trace spine for AI coding agents (agent-agnostic). Root manifest for workspace-level shared dependencies.",
   "type": "commonjs",
   "license": "MIT",
@@ -42,6 +42,8 @@
     "examples/mock-driver/",
     "examples/cli-driver/",
     "examples/otel-hello/",
+    "!examples/cli-driver/ws-pass/out.txt",
+    "!examples/cli-driver/ws-*/build/",
     "assets/logo/",
     "action.yml",
     "README.md",

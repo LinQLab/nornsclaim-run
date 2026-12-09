@@ -77,7 +77,7 @@ npx nornsclaim-run examples/mock-driver/scenarios/pass.json --driver=mock
 ## 在 CI 里用
 
 ```yaml
-- uses: LinQLab/nornsclaim-run@v1.1.0
+- uses: LinQLab/nornsclaim-run@v1.3.0
   with:
     scenario: examples/mock-driver/scenarios/pass.json
     driver: mock
@@ -141,7 +141,7 @@ node packages/runner/cli.js scenarios/foo.json --bundle-out=evidence/foo.json
 
 ## 版本双轴
 
-- **软件版本**：semver，当前发布版 `v1.1.1`。
+- **软件版本**：semver，当前发布版 `v1.3.0`。
 - **schema 版本**：report / trace / evidence `0.1.0`，scenario / driver `0.1`，
   v1 冻结——升版会破坏已落盘的证据包与消费端硬编码。schema 变更必须升版本 +
   记 CHANGELOG + 双边回归，铁律见 [AGENTS.md](docs/AGENTS.md)。
