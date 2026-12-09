@@ -3,8 +3,11 @@
 // 模块制：runner 包为 ESM；无外部依赖（只用 node: 内置）。
 //
 // 语义：在 scenario 声明的 workspace 里起子进程跑 <cmd> <instruction>，
-// 采集退出码 + 工作区产物存在性。工具级轨迹未采集（missing 里如实声明），
-// 留给 http/协议的 driver 补齐——不假装有。
+// 采集退出码 + 工作区产物存在性 + 约定式工具轨迹。
+// 轨迹约定（v1.5）：agent 把工具调用逐行写入 <workspace>/.nornsclaim/trail.jsonl，
+// 每行一个 ToolCall JSON（CONTRACT.md §3 形状：seq/tool/args/status/ts/durationMs）。
+// 文件即数据：driver 只如实读取——文件不存在则 missing 如实保留 'toolCalls'，
+// 损坏行进 errors 并跳过（能解析多少是多少，不猜不补协议）。spans 仍未采集。
 
 import { spawn } from 'child_process';
 import fs from 'fs';
@@ -71,6 +74,37 @@ export function createCliDriver({ cmd }) {
 
       const durationMs = Date.now() - t0;
 
+      // 约定式轨迹采集（v1.5）：读 <workspace>/.nornsclaim/trail.jsonl
+      // 逐行 try-parse；tool 非空字符串才收；seq 缺失按行序补；坏行进 errors 跳过
+      const trailPath = path.join(workspace, '.nornsclaim', 'trail.jsonl');
+      let trailExists = false;
+      if (fs.existsSync(trailPath)) {
+        trailExists = true;
+        const raw = fs.readFileSync(trailPath, 'utf8');
+        const lines = raw.split('\n').filter((l) => l.trim() !== '');
+        lines.forEach((line, i) => {
+          let entry;
+          try {
+            entry = JSON.parse(line);
+          } catch (e) {
+            errors.push(`trail line ${i + 1} unparseable: ${e.message.slice(0, 120)}`);
+            return;
+          }
+          if (!entry || typeof entry.tool !== 'string' || !entry.tool.trim()) {
+            errors.push(`trail line ${i + 1} has no tool name — skipped`);
+            return;
+          }
+          toolCalls.push({
+            seq: typeof entry.seq === 'number' ? entry.seq : i + 1,
+            tool: entry.tool,
+            args: entry.args ?? {},
+            status: entry.status ?? 'ok',
+            ts: entry.ts ?? new Date().toISOString(),
+            ...(typeof entry.durationMs === 'number' ? { durationMs: entry.durationMs } : {})
+          });
+        });
+      }
+
       // finalState：finalState 断言目标的存在性快照
       const files = [];
       for (const assertion of scenario.finalState || []) {
@@ -81,13 +115,15 @@ export function createCliDriver({ cmd }) {
         files.push({ path: abs, exists: fs.existsSync(abs) });
       }
 
-      // 证据缺口如实声明（fail-closed：不假装有轨迹）
+      // 证据缺口如实声明（fail-closed）：轨迹文件不存在 → 'toolCalls' 保留在 missing；
+      // 读到了（哪怕空文件）→ 缺口只剩 spans
+      const missing = trailExists ? ['spans'] : ['toolCalls', 'spans'];
       return {
         exitCode,
         toolCalls,
         finalState: { files, exitCode },
         spans: undefined,
-        missing: ['toolCalls', 'spans'],
+        missing,
         errors,
         startedAt,
         durationMs,

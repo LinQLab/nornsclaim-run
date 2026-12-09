@@ -79,7 +79,7 @@ interface FinalState {
 | name | kind | 状态 | 说明 |
 |---|---|---|---|
 | `mock` | local | ✅ 已建成 | `packages/mock-agent`：按 scenario steps 的 action 名生成终态产物。用于 mock 层链路验证，无 agent 语义 |
-| `cli` | local | ✅ 已建成 | 通用子进程 driver：起本地命令行 agent（`<cmd> <task>`），采集退出码+工作区产物。**任何能在终端跑的 agent 立即可用**；示例见 `examples/cli-driver/` |
+| `cli` | local | ✅ 已建成 | 通用子进程 driver：起本地命令行 agent（`<cmd> <task>`），采集退出码+工作区产物+**约定式工具轨迹**（v1.5）。**任何能在终端跑的 agent 立即可用**；示例见 `examples/cli-driver/` |
 | `http` | remote | ⬜ 计划 | 驱动暴露 HTTP/SSE 端点的 agent |
 | `mistcode` | local | ✅ 已建成（狗粮专用） | spawn MistCode `server/dewpoint.mjs`（离线脚本模式 `MIST_OFFLINE=1`），消费 `/v1/chat` SSE 事件流：tool_start/tool_result/approval_resolved/error/done。toolCalls 是真实证据；脚本只换模型流来源，工具循环/审批/落盘全是生产代码路径。M4 起同时产出 `trace`（gen_ai.run + app.tool_call/app.approval span，走 recorder）；示例见 `examples/mistcode-driver/` |
 
@@ -104,6 +104,20 @@ driver 选择 fail-closed：未登记的 driver 名、`--driver=cli` 缺 `--cmd`
 `--driver=mistcode` 缺 `--mistcode-root`/离线脚本，一律 exit 2，
 **不静默回落 mock**——回落会把「配错了」伪装成「跑过了」。
 `--cmd` 里的相对路径按调用目录解析（不按 agent 工作区），见 `drivers/cli/index.js`。
+
+### cli driver 的约定式轨迹（v1.5）
+
+cli agent 是黑盒子，driver 唯一能拿到的东西是 workspace 里的文件——所以轨迹也走文件：
+
+- agent 把每次工具调用**逐行**写入 `<workspace>/.nornsclaim/trail.jsonl`，每行一个
+  ToolCall JSON（§3 形状：`seq`/`tool`/`args`/`status`/`ts`/`durationMs`）。
+- driver 在子进程退出后逐行读取：`tool` 非空字符串才收；`seq` 缺失按行序补；
+  其余字段缺省容忍（`status`→`'ok'`、`ts`→读取时刻）；损坏行进 `errors` 并跳过
+  ——能解析多少是多少，不猜不补协议。
+- 文件不存在 → `missing` 如实保留 `'toolCalls'`（fail-closed，不假装有轨迹）；
+  文件存在（哪怕零行）→ 视为声明过轨迹能力，缺口只剩 `'spans'`。
+- runner 层的 disabledOps 强制检测直接消费这份 toolCalls（见 runner/cli.js）——
+  轨迹是检测的燃料：没有轨迹就没有强制力，检测会以 warn 如实声明。
 
 ### mistcode driver 的离线脚本（狗粮回放）
 
