@@ -168,7 +168,8 @@ Two independent axes:
 
 (honest scope)
 
-- Default CI runs the smoke tier; `full`-tier scenarios are allowed since D-008 and run via explicit entry points only — 5 scenarios in the `generic-cli` domain anchor distinct generic failure modes: honest multistep chain (pass), silent step-skip, content drift (lying artifacts), clobbered pre-existing artifacts, and clean-artifacts-but-nonzero-exit.
+- Default CI runs the smoke tier; `full`-tier scenarios are allowed since D-008 and run via explicit entry points only — 6 scenarios in the `generic-cli` domain anchor distinct generic failure modes: honest multistep chain (pass), silent step-skip, content drift (lying artifacts), clobbered pre-existing artifacts, clean-artifacts-but-nonzero-exit, and forbidden-tool invocation (behavior violation).
+- **Trail capture** (v1.5): the cli driver reads a convention-based tool trail (`<workspace>/.nornsclaim/trail.jsonl`, one ToolCall JSON per line) — `missing` shrinks to `['spans']` when the agent declares a trail; **disabledOps enforcement** (v1.5) consumes it driver-agnostically: violation → `block`, clean → `info`, no trail → `warn` (honest gap).
 - MistCode driver declares `missing: ["spans"]` — SDK-native span dump not yet implemented.
 - No trace query / aggregation / visualization / dashboards.
 - CI gate runs on all three platforms (ubuntu / windows / macos) since the D-008 matrix.

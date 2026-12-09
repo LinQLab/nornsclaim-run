@@ -150,7 +150,8 @@ node packages/runner/cli.js scenarios/foo.json --bundle-out=evidence/foo.json
 
 诚实的范围边界（见 [INTERFACE.md §6](docs/INTERFACE.md)）：
 
-- 默认 CI 只跑 smoke；`full` 档场景自 D-008 起允许新增，仅走显式入口，不进默认 CI——generic-cli 域已入库 5 条，锚定互不重叠的通用失败模式：诚实多步链（pass）、静默跳步、产物内容漂移（说谎的产物）、覆盖既有产物、产物全对但非零退出。
+- 默认 CI 只跑 smoke；`full` 档场景自 D-008 起允许新增，仅走显式入口，不进默认 CI——generic-cli 域已入库 6 条，锚定互不重叠的通用失败模式：诚实多步链（pass）、静默跳步、产物内容漂移（说谎的产物）、覆盖既有产物、产物全对但非零退出、调用被禁工具（行为违规）。
+- **轨迹采集**（v1.5）：cli driver 读取约定式工具轨迹（`<workspace>/.nornsclaim/trail.jsonl`，每行一个 ToolCall JSON）——agent 声明轨迹后 `missing` 收窄到 `['spans']`；**disabledOps 强制检测**（v1.5）driver 无关地消费轨迹：违规 → `block`、干净 → `info`、无轨迹 → `warn`（如实声明缺口）。
 - mistcode driver 声明 `missing: ["spans"]`——SDK 原生 span 转贮未实现，
   缺口如实声明，不假装没有。
 - 不做 trace 查询/聚合/可视化/看板。

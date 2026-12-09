@@ -126,7 +126,6 @@ scenarios:
 notCoveredYet:
   - "5 条契约核验场景断言语已适配真实 MistCode 产物（@mistcode-repo/ 只读锚点，T3.3 2026-12-01 完成）"
   - "secret-lock-regression-replay 是回归回放（agent 在隔离 ws 破坏契约 → 预期 block）；真仓库零改动"
-  - "通用 cli driver 已建成（D-004，examples/cli-driver 场景实跑），但轨迹采集仍缺失（missing 声明）"
-  - "轨迹断言（工具序列）需要真 runtime 的 span 数据，mistcode driver 有 toolCalls 但 spans 待 M4 recorder"
-  - "disabledOps 目前是声明式登记（airmark 报告引述），真 runtime 强制检测待 M4"
-  - "full 档自 D-008 起允许新增（本库 2 条 generic-cli 首批），但默认 CI 仍只跑 smoke；full 的常态化执行入口待 Task 5 定"
+  - "cli driver 轨迹采集已建成（v1.5：约定式 .nornsclaim/trail.jsonl，agent 自报逐行 JSONL，driver 如实读取；mistcode driver 走 SSE 事件流同享）"
+  - "disabledOps 强制检测已建成（v1.5：runner 层三态——有轨迹+违规 block / 有轨迹+无违规 info / 无轨迹 warn；mock 恒无轨迹 → warn 如实）"
+  - "spans（OTel span 级轨迹）仍缺失：mistcode driver 产 trace 但 spans 未导出；cli agent 无 SDK 埋点"

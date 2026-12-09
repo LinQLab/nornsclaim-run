@@ -3,6 +3,15 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
+## [Unreleased] — v1.5 轨迹采集 + disabledOps 强制检测（与 v1.4 批次攒着统一发版）
+
+- **feat(driver)**：cli driver 约定式轨迹采集（v1.5 Task 2）——agent 把工具调用逐行写入 `<workspace>/.nornsclaim/trail.jsonl`（每行一个 ToolCall JSON，文件即数据、零协议零依赖）；driver 子进程退出后如实读取：`tool` 非空才收、`seq` 缺按行序补、损坏行进 errors 跳过；文件不存在 → `missing` 如实保留 `'toolCalls'`，存在（哪怕空）→ 收窄到 `['spans']`。14 用例聚焦套件（`test_cli_trail.js`）。CONTRACT.md 落约定
+- **feat(runner)**：disabledOps 强制检测（v1.5 Task 3，`packages/runner/disabled-ops.js` 纯函数，driver 无关）——直接消费 `runResult.toolCalls`：违规 → **block**（evidence 定位 `tool#seq`）、干净 → info（enforced）、无轨迹 → warn（enforcement impossible，如实声明缺口，不炸存量场景）。替换旧的无条件 info 登记。9 用例套件（`test_disabled_ops.js`）。cli（轨迹）与 mistcode（SSE）同享同一条检测路径
+- **feat(scenarios)**：`scn-cli-disabled-op-violation` 行为违规锚定场景（v1.5 Task 4，场景库 11 → 12）——agent 产物全对、轨迹如实，但轨迹里多一行被禁 `rm_rf` 调用；产物断言全部放行作对照，唯 disabledOps 检测拦（finding 定位 `rm_rf#seq4`）。锚定「产物说话 ≠ 行为合规」：危险操作不破坏产物时产物断言永远看不见
+- **fix(test)**：`test_eddastone.js`（13 用例）自 1.3.0 起漏出 npm test 链——文件在盘但 CI 从未跑过场景校验器；v1.5 范围盘点时发现并补进（45ee68e）
+- **fix(gitignore)**：`ws-*/.nornsclaim/` 轨迹是逐次运行证据，非跟踪夹具（首次跑违规场景时误提交，已 untrack）
+- **验证**：RED/GREEN 双向（违规场景 block 定位 rm_rf#seq4；诚实链 exit 0 + toolCalls captured + 零 enforcement finding）；存量 5 条 full 场景 verdict 全部不变（轨迹采集是证据增强不是行为变更）；eddastone 全库 12 条 + manifest 一致；`npm test` 12 套件全绿
+
 ## [Unreleased] — v1.4 场景库扩容：generic-cli 域 3 条 block 型场景
 
 - **feat(scenarios)**：场景库 8 → 11 条（smoke 6 + full 5），generic-cli 域新增 3 条互不重叠的通用失败模式锚点，全部 cli driver / full 档 / 显式入口（`scenario:full:drift` / `:clobber` / `:nzexit`）：
