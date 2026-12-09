@@ -52,7 +52,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "node test_glossbook.js && node test_recorder.js && node test_normalizer.js && node test_watchship.js && node test_nornfire.js && node test_nornfire2.js && node test_nornfire3.js && node test_airmark.js && node test_logbook.js",
+    "test": "node test_glossbook.js && node test_recorder.js && node test_normalizer.js && node test_watchship.js && node test_nornfire.js && node test_nornfire2.js && node test_nornfire3.js && node test_airmark.js && node test_logbook.js && node test_eddastone.js",
     "example:otel-hello": "node examples/otel-hello/hello.js",
     "scenario:full": "node packages/runner/cli.js examples/cli-driver/scenarios/full-pass.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
     "scenario:full:block": "node packages/runner/cli.js examples/cli-driver/scenarios/full-silent-skip.json --driver=cli --cmd=\"node ./examples/cli-driver/multistep-agent.js\"",
