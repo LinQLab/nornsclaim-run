@@ -5,3 +5,4 @@ node_modules/
 examples/cli-driver/ws-*/build/
 examples/cli-driver/ws-pass/out.txt
 mock-out/
+examples/cli-driver/ws-*/.nornsclaim/
