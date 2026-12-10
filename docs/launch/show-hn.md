@@ -19,9 +19,18 @@ propagated to CI, a machine-readable report, an OpenTelemetry-flavored trace,
 and — when you need external proof — a tamper-evident evidence bundle
 (SHA-256 sealed, redaction is a hard gate).
 
-The demo is two runs of the same mock agent: it exits 0 both times, the
-artifacts differ, and the verdicts differ. The gate evaluates artifacts,
-not exit codes.
+The scenario library ships with 12 runnable scenarios. The demo everyone
+starts with: the same mock agent exits 0 twice, artifacts differ, verdicts
+differ — the gate evaluates artifacts, not exit codes. The full-tier
+scenarios anchor failure modes I've seen real agents hit:
+
+- **Silent step-skip**: step 2 of a 3-step chain quietly skipped, exit 0.
+- **Content drift**: manifest written but the numbers inside are fabricated.
+- **Clobbered baseline**: agent overwrites an unrelated version-lock file
+  mid-task while its own output stays perfect.
+- **Clean artifacts, dirty exit**: everything correct, process exits 3.
+- **Behavior violation**: agent's tool trail records a forbidden `rm_rf`
+  call — artifacts stay flawless, only trail-based enforcement catches it.
 
 - Repo: https://github.com/LinQLab/nornsclaim-run
 - npm: `npx nornsclaim-run <scenario> --driver=mock`
@@ -29,12 +38,12 @@ not exit codes.
 
 Design decisions I'd most like challenged:
 
-1. **Assertions on final state, not process** — we judge the artifacts the
-   agent leaves behind, never its own report. Fail-closed on unknown drivers
-   (exit 2, never "ran fine").
+1. **Assertions on final state and tool trail, not process** — we judge the
+   artifacts and the recorded tool calls, never the agent's own report.
+   Fail-closed on unknown drivers (exit 2, never "ran fine").
 2. **One driver contract, agents stay swappable** — mock (scripted), cli
-   (black-box any executable), mistcode (real SSE trace) are peers; your agent
-   is a ~100-line driver.
+   (black-box any executable, trail via a simple file convention), mistcode
+   (real SSE trace) are peers; your agent is a ~100-line driver.
 3. **One-vote veto** — a blocker finding is not diluted by pass rate.
 
 Honest limits: early-stage (v1.5.0), no trace query/dashboards, developed
