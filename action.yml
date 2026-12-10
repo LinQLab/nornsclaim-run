@@ -21,7 +21,7 @@ inputs:
   version:
     description: 'nornsclaim-run version to run via npx'
     required: false
-    default: '1.3.0'
+    default: '1.5.0'
   working-directory:
     description: 'Directory the gate runs in'
     required: false

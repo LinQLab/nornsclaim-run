@@ -91,7 +91,7 @@ npx nornsclaim-run examples/mock-driver/scenarios/pass.json --driver=mock
 ## Use it in CI
 
 ```yaml
-- uses: LinQLab/nornsclaim-run@v1.3.0
+- uses: LinQLab/nornsclaim-run@v1.5.0
   id: gate
   with:
     scenario: examples/mock-driver/scenarios/pass.json
@@ -109,7 +109,7 @@ markdown summary into `$GITHUB_STEP_SUMMARY` (verdict, stats, findings table, ev
 and emits one `::error::` annotation per block finding. Downstream jobs can branch on the verdict:
 
 ```yaml
-- uses: LinQLab/nornsclaim-run@v1.3.0
+- uses: LinQLab/nornsclaim-run@v1.5.0
   id: gate
   with:
     scenario: scenarios/my-gate.json
@@ -160,7 +160,7 @@ Full schema: [`docs/INTERFACE.md §7`](docs/INTERFACE.md).
 
 Two independent axes:
 
-- **Software version** — semver, latest release `v1.3.0`.
+- **Software version** — semver, latest release `v1.5.0`.
 - **Schema versions** — report/trace/evidence `0.1.0`, scenario/driver `0.1`.
   Frozen for v1; changes require a version bump + CHANGELOG + dual-sided regression.
 

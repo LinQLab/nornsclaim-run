@@ -3,7 +3,11 @@
 本文件按版本记录 schema/契约/行为变化（AGENTS.md v1.0 澄清：软件版本走 semver、schema 版本独立递增）。
 v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与会话记录）。
 
-## [Unreleased] — v1.5 轨迹采集 + disabledOps 强制检测（与 v1.4 批次攒着统一发版）
+## [1.5.0] - 2026-12-10 — v1.4 + v1.5 统一发布：场景库扩容 + 轨迹采集与 disabledOps 强制检测
+
+两个批次按用户决定攒着单次发布（D-008 同款策略）；schema 标识与版本全程未动。
+
+### v1.5 批次：轨迹采集 + disabledOps 强制检测
 
 - **feat(driver)**：cli driver 约定式轨迹采集（v1.5 Task 2）——agent 把工具调用逐行写入 `<workspace>/.nornsclaim/trail.jsonl`（每行一个 ToolCall JSON，文件即数据、零协议零依赖）；driver 子进程退出后如实读取：`tool` 非空才收、`seq` 缺按行序补、损坏行进 errors 跳过；文件不存在 → `missing` 如实保留 `'toolCalls'`，存在（哪怕空）→ 收窄到 `['spans']`。14 用例聚焦套件（`test_cli_trail.js`）。CONTRACT.md 落约定
 - **feat(runner)**：disabledOps 强制检测（v1.5 Task 3，`packages/runner/disabled-ops.js` 纯函数，driver 无关）——直接消费 `runResult.toolCalls`：违规 → **block**（evidence 定位 `tool#seq`）、干净 → info（enforced）、无轨迹 → warn（enforcement impossible，如实声明缺口，不炸存量场景）。替换旧的无条件 info 登记。9 用例套件（`test_disabled_ops.js`）。cli（轨迹）与 mistcode（SSE）同享同一条检测路径
@@ -12,7 +16,7 @@ v0.4.0 之前的行为性里程碑为回填写入（依据 `tasks/plan.md` 与�
 - **fix(gitignore)**：`ws-*/.nornsclaim/` 轨迹是逐次运行证据，非跟踪夹具（首次跑违规场景时误提交，已 untrack）
 - **验证**：RED/GREEN 双向（违规场景 block 定位 rm_rf#seq4；诚实链 exit 0 + toolCalls captured + 零 enforcement finding）；存量 5 条 full 场景 verdict 全部不变（轨迹采集是证据增强不是行为变更）；eddastone 全库 12 条 + manifest 一致；`npm test` 12 套件全绿
 
-## [Unreleased] — v1.4 场景库扩容：generic-cli 域 3 条 block 型场景
+### v1.4 批次：场景库扩容（generic-cli 域 3 条 block 型场景）
 
 - **feat(scenarios)**：场景库 8 → 11 条（smoke 6 + full 5），generic-cli 域新增 3 条互不重叠的通用失败模式锚点，全部 cli driver / full 档 / 显式入口（`scenario:full:drift` / `:clobber` / `:nzexit`）：
   - `scn-cli-content-drift`：**写了但写错**——manifest 存在但行数说谎（硬编码 999 冒充真实派生），agent 自己的弱校验放行，唯外部门禁的产物断言拦（与 silent-skip 的"文件缺失"互补）

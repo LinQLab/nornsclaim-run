@@ -37,7 +37,7 @@ Design decisions I'd most like challenged:
    is a ~100-line driver.
 3. **One-vote veto** — a blocker finding is not diluted by pass rate.
 
-Honest limits: early-stage (v1.3.0), no trace query/dashboards, developed
+Honest limits: early-stage (v1.5.0), no trace query/dashboards, developed
 and verified on Windows (CI now gates 3 OS x node 22 + node 18 floor).
 
 Happy to answer anything about the schema, the driver contract, or the
